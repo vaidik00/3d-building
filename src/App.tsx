@@ -7,7 +7,9 @@ import { useExplorerStore } from './store/useExplorerStore'
 import { SceneViewport } from './three/SceneViewport'
 
 export function App() {
-  const [sidePanelOpen, setSidePanelOpen] = useState(true)
+  const [sidePanelOpen, setSidePanelOpen] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true
+  )
   const mode = useExplorerStore((s) => s.mode)
 
   return (

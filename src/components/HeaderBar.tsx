@@ -44,45 +44,47 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
   }
 
   return (
-    <header className="pointer-events-auto absolute top-3 left-3 right-3 z-30 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-zinc-950/75 px-4 py-2.5 backdrop-blur-xl shadow-2xl">
+    <header className="pointer-events-auto absolute top-2 left-2 right-2 sm:top-3 sm:left-3 sm:right-3 z-30 flex items-center justify-between gap-1.5 sm:gap-2 rounded-xl sm:rounded-2xl border border-white/10 bg-zinc-950/75 px-2.5 py-1.5 sm:px-4 sm:py-2.5 backdrop-blur-xl shadow-2xl">
       {/* Brand / Property Title */}
-      <div className="flex items-center gap-3">
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-400">
-          <Building2 className="h-5 w-5" />
+      <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        <div className="flex h-7 w-7 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-lg sm:rounded-xl bg-amber-500/15 border border-amber-400/30 text-amber-400">
+          <Building2 className="h-4 w-4 sm:h-5 sm:w-5" />
         </div>
-        <div>
-          <h1 className="text-sm font-semibold tracking-tight text-zinc-100 leading-tight">
+        <div className="min-w-0">
+          <h1 className="text-xs sm:text-sm font-semibold tracking-tight text-zinc-100 leading-tight truncate">
             Rudani Residency
           </h1>
-          <p className="text-[11px] text-zinc-400 leading-tight">
+          <p className="hidden sm:block text-[11px] text-zinc-400 leading-tight">
             SRV No. 104/32 · Malyan, Dahanu · 18.51 × 19.91 m
           </p>
         </div>
       </div>
 
       {/* Primary Experience Mode Switcher */}
-      <div className="flex items-center gap-1 rounded-xl bg-zinc-900/90 p-1 border border-white/5">
+      <div className="flex items-center gap-0.5 sm:gap-1 rounded-lg sm:rounded-xl bg-zinc-900/90 p-0.5 sm:p-1 border border-white/5 shrink-0">
         <button
           onClick={() => triggerCameraPreset('perspective')}
-          className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+          className={`flex items-center gap-1 sm:gap-1.5 rounded-md sm:rounded-lg px-2 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-medium transition ${
             mode === 'orbit'
               ? 'bg-zinc-100 text-zinc-950 shadow-sm'
               : 'text-zinc-400 hover:text-zinc-100'
           }`}
         >
-          <Compass className="h-3.5 w-3.5" />
-          <span>3D Explorer</span>
+          <Compass className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+          <span className="hidden xs:inline sm:inline">3D</span>
+          <span className="hidden sm:inline">Explorer</span>
         </button>
         <button
           onClick={() => setMode('walkthrough')}
-          className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+          className={`flex items-center gap-1 sm:gap-1.5 rounded-md sm:rounded-lg px-2 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-medium transition ${
             mode === 'walkthrough'
               ? 'bg-amber-400 text-zinc-950 shadow-sm'
               : 'text-zinc-400 hover:text-zinc-100'
           }`}
         >
-          <Footprints className="h-3.5 w-3.5" />
-          <span>Walkthrough</span>
+          <Footprints className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+          <span>Walk</span>
+          <span className="hidden sm:inline -ml-1">through</span>
         </button>
       </div>
 

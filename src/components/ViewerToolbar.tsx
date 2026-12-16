@@ -32,44 +32,44 @@ export const ViewerToolbar: React.FC = () => {
   if (mode !== 'orbit') return null
 
   return (
-    <div className="pointer-events-auto absolute bottom-4 left-1/2 z-20 -translate-x-1/2 flex flex-wrap items-center justify-center gap-1.5 rounded-2xl border border-white/10 bg-zinc-950/80 px-3 py-2 backdrop-blur-xl shadow-2xl max-w-[95vw]">
+    <div className="pointer-events-auto absolute bottom-2.5 sm:bottom-4 left-1/2 z-20 -translate-x-1/2 flex flex-nowrap items-center gap-1 sm:gap-1.5 rounded-xl sm:rounded-2xl border border-white/10 bg-zinc-950/80 px-2 py-1.5 sm:px-3 sm:py-2 backdrop-blur-xl shadow-2xl max-w-[96vw] overflow-x-auto">
       {/* Zoom & Reset */}
-      <div className="flex items-center gap-1 pr-2 border-r border-white/10">
+      <div className="flex items-center gap-0.5 sm:gap-1 pr-1.5 sm:pr-2 border-r border-white/10 shrink-0">
         <button
           onClick={() => triggerZoom(-4.5)}
-          className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-300 hover:bg-white/10 hover:text-white transition"
+          className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg text-zinc-300 hover:bg-white/10 hover:text-white transition"
           title="Zoom In"
           aria-label="Zoom In"
         >
-          <ZoomIn className="h-4 w-4" />
+          <ZoomIn className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
         </button>
         <button
           onClick={() => triggerZoom(4.5)}
-          className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-300 hover:bg-white/10 hover:text-white transition"
+          className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg text-zinc-300 hover:bg-white/10 hover:text-white transition"
           title="Zoom Out"
           aria-label="Zoom Out"
         >
-          <ZoomOut className="h-4 w-4" />
+          <ZoomOut className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
         </button>
         <button
           onClick={resetAllView}
-          className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-300 hover:bg-white/10 hover:text-white transition"
+          className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg text-zinc-300 hover:bg-white/10 hover:text-white transition"
           title="Reset Camera & Visibility"
           aria-label="Reset View"
         >
-          <RotateCcw className="h-4 w-4" />
+          <RotateCcw className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
         </button>
       </div>
 
       {/* Camera Presets */}
-      <div className="flex flex-wrap items-center gap-1">
+      <div className="flex flex-nowrap items-center gap-0.5 sm:gap-1 shrink-0">
         {PRESETS.map((p) => {
           const active = cameraPreset === p.id
           return (
             <button
               key={p.id}
               onClick={() => triggerCameraPreset(p.id)}
-              className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
+              className={`flex items-center gap-1 rounded-lg px-2 py-1 sm:px-2.5 sm:py-1.5 text-[11px] sm:text-xs font-medium whitespace-nowrap transition ${
                 active
                   ? 'bg-amber-400 text-zinc-950'
                   : 'text-zinc-300 hover:bg-white/10 hover:text-white'

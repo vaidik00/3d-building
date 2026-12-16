@@ -53,7 +53,7 @@ export const SidePanel: React.FC<SidePanelProps> = ({ open, onClose }) => {
   ]
 
   return (
-    <aside className="pointer-events-auto absolute top-20 left-3 bottom-20 z-20 flex w-80 max-w-[calc(100vw-1.5rem)] flex-col rounded-2xl border border-white/10 bg-zinc-950/82 backdrop-blur-xl shadow-2xl overflow-hidden">
+    <aside className="pointer-events-auto absolute bottom-16 left-2 right-2 max-h-[52vh] sm:top-20 sm:bottom-20 sm:left-3 sm:right-auto sm:max-h-none sm:w-80 z-20 flex flex-col rounded-2xl border border-white/10 bg-zinc-950/85 backdrop-blur-xl shadow-2xl overflow-hidden">
       {/* Panel Header Tabs */}
       <div className="flex items-center justify-between border-b border-white/10 px-3 py-2.5">
         <div className="flex items-center gap-1">
