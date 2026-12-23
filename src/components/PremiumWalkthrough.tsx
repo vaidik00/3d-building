@@ -13,13 +13,18 @@ import * as THREE from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import {
   Camera,
+  ChevronDown,
+  ChevronUp,
   Eye,
   EyeOff,
   Footprints,
+  Maximize2,
+  Minimize2,
   Moon,
   Pause,
   Play,
   RotateCcw,
+  RotateCw,
   Sun,
   Sunrise,
   Sparkles,
@@ -889,7 +894,87 @@ export const PremiumWalkthrough: React.FC = () => {
   const [activeView, setActiveView] = useState<string>('lobby')
   const [activeGroup, setActiveGroup] = useState<string>('core')
   const [flyTarget, setFlyTarget] = useState<Viewpoint | null>(null)
+  const [isFullscreen, setIsFullscreen] = useState(false)
+  const [rotateHint, setRotateHint] = useState(false)
+  const [drawerOpen, setDrawerOpen] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 640 : true
+  )
   const walkMoveRef = useRef({ fwd: 0, right: 0, sprint: false })
+  const rootRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const onFsChange = () => {
+      const nativeFs = Boolean(document.fullscreenElement)
+      if (!nativeFs) {
+        setIsFullscreen(false)
+        setRotateHint(false)
+        try {
+          const orient = screen.orientation as unknown as { unlock?: () => void }
+          orient?.unlock?.()
+        } catch {
+          // ignore unsupported orientation unlock
+        }
+      }
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isFullscreen) {
+        exitFullscreen()
+      }
+    }
+    document.addEventListener('fullscreenchange', onFsChange)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('fullscreenchange', onFsChange)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [isFullscreen])
+
+  const enterFullscreenRotate = async () => {
+    setIsFullscreen(true)
+    setDrawerOpen(false)
+    try {
+      const el = rootRef.current || document.documentElement
+      if (el.requestFullscreen) {
+        await el.requestFullscreen()
+      }
+    } catch {
+      // Fallback still hides all UI into clean cinema walkthrough mode (e.g. iOS Safari)
+    }
+    let locked = false
+    try {
+      const orient = screen.orientation as unknown as {
+        lock?: (o: string) => Promise<void>
+      }
+      if (orient?.lock) {
+        await orient.lock('landscape')
+        locked = true
+      }
+    } catch {
+      locked = false
+    }
+    if (!locked && window.innerHeight > window.innerWidth) {
+      setRotateHint(true)
+      window.setTimeout(() => setRotateHint(false), 3200)
+    }
+  }
+
+  const exitFullscreen = async () => {
+    setIsFullscreen(false)
+    setRotateHint(false)
+    try {
+      const orient = screen.orientation as unknown as { unlock?: () => void }
+      orient?.unlock?.()
+    } catch {
+      // ignore
+    }
+    try {
+      if (document.fullscreenElement && document.exitFullscreen) {
+        await document.exitFullscreen()
+      }
+    } catch {
+      // ignore
+    }
+  }
 
   useEffect(() => {
     fetch(META_URL)
@@ -915,6 +1000,9 @@ export const PremiumWalkthrough: React.FC = () => {
     setActiveView(vp.id)
     if (vp.group) setActiveGroup(vp.group)
     setFlyTarget({ ...vp })
+    if (typeof window !== 'undefined' && window.innerWidth < 640) {
+      setDrawerOpen(false)
+    }
   }
 
   const selectFlatGroup = (grp: string) => {
@@ -950,7 +1038,7 @@ export const PremiumWalkthrough: React.FC = () => {
       : currentVp?.subtitle || 'Lift Core, Marble & Oak Slats'
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden bg-zinc-950 text-zinc-100 select-none">
+    <div ref={rootRef} className="relative h-dvh w-screen overflow-hidden bg-zinc-950 text-zinc-100 select-none">
       <ViewerErrorBoundary>
         <Canvas
           shadows
@@ -996,213 +1084,268 @@ export const PremiumWalkthrough: React.FC = () => {
 
       <LoadingScreen />
 
-      {/* Top Glass Header */}
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-20 flex flex-wrap items-center justify-between gap-3 p-4">
-        <div className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-white/10 bg-zinc-950/65 px-4 py-2.5 backdrop-blur-xl shadow-2xl">
-          <div className="h-7 w-[3px] rounded-full bg-amber-300" />
-          <div>
-            <h1 className="text-sm font-semibold tracking-wide text-zinc-50">
-              Gopipura
-            </h1>
-            <p className="text-[11px] tracking-wider text-amber-200/80 uppercase">
-              Sr. No. 104/32, Malyan · 1st Floor Walkthrough
-            </p>
-          </div>
-        </div>
-
-        <div className="pointer-events-auto flex flex-wrap items-center gap-2">
-          {/* Lighting Mood Switcher */}
-          <div className="flex items-center rounded-xl border border-white/10 bg-zinc-950/65 p-1 backdrop-blur-xl">
-            {(
-              [
-                ['golden', Sunrise, 'Golden'],
-                ['day', Sun, 'Day'],
-                ['evening', Moon, 'Evening'],
-              ] as const
-            ).map(([key, Icon, label]) => (
-              <button
-                key={key}
-                onClick={() => setMood(key)}
-                className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
-                  mood === key
-                    ? 'bg-amber-300/20 text-amber-200 shadow-inner'
-                    : 'text-zinc-400 hover:text-zinc-100'
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">{label}</span>
-              </button>
-            ))}
-          </div>
-
-          {/* Ceiling Cutaway Toggle */}
+      {/* Pure Fullscreen Exit Pill (only control visible in Fullscreen / Cinema mode!) */}
+      {isFullscreen && (
+        <>
           <button
-            onClick={() => setShowCeiling((c) => !c)}
-            className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-zinc-950/65 px-3 py-2 text-xs font-medium text-zinc-200 backdrop-blur-xl transition hover:border-amber-300/40 hover:text-amber-200"
-            title="Toggle Ceiling / Cutaway"
+            onClick={exitFullscreen}
+            className="fixed right-3 top-3 z-40 flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-950/55 px-3 py-1.5 text-xs font-medium text-white/90 backdrop-blur-md transition hover:bg-zinc-900/85"
+            title="Exit Fullscreen"
           >
-            {showCeiling ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5 text-amber-300" />}
-            <span>{showCeiling ? 'Ceiling On' : 'Cutaway'}</span>
+            <Minimize2 className="h-3.5 w-3.5 text-amber-300" />
+            <span>Exit</span>
           </button>
-
-          {/* Navigation Mode Toggle */}
-          <button
-            onClick={() => {
-              setTourPlaying(false)
-              setNavMode((n) => (n === 'orbit' ? 'walk' : 'orbit'))
-            }}
-            className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium backdrop-blur-xl transition ${
-              navMode === 'walk'
-                ? 'border-amber-300/60 bg-amber-300/20 text-amber-200'
-                : 'border-white/10 bg-zinc-950/65 text-zinc-200 hover:border-amber-300/40'
-            }`}
-          >
-            {navMode === 'walk' ? <Footprints className="h-3.5 w-3.5" /> : <Camera className="h-3.5 w-3.5" />}
-            <span>{navMode === 'walk' ? 'Free Walk (WASD)' : 'Orbit View'}</span>
-          </button>
-        </div>
-      </header>
-
-      {/* Free Walk Hint */}
-      {navMode === 'walk' && (
-        <div className="pointer-events-none fixed left-1/2 top-20 z-20 -translate-x-1/2 rounded-full border border-amber-300/30 bg-zinc-950/75 px-4 py-1.5 text-[11px] text-amber-100 backdrop-blur-md">
-          Drag to look around · <span className="font-mono text-amber-300">W A S D</span> or arrows to walk · <span className="font-mono text-amber-300">Shift</span> to sprint
-        </div>
+          {rotateHint && (
+            <div className="pointer-events-none fixed left-1/2 top-1/2 z-40 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-2xl border border-amber-300/40 bg-zinc-950/85 px-4 py-2.5 text-xs text-amber-100 shadow-2xl backdrop-blur-xl">
+              <RotateCw className="h-4 w-4 animate-spin text-amber-300" />
+              <span>Rotate phone sideways for full landscape view</span>
+            </div>
+          )}
+        </>
       )}
 
-      {/* Lower-Left Minimalist Architectural Caption (always clears expanded bottom dock!) */}
-      <div className="pointer-events-none fixed bottom-40 left-4 z-20 rounded-xl border border-white/10 bg-zinc-950/65 px-4 py-2.5 backdrop-blur-xl sm:bottom-[142px]">
-        <div className="flex items-center gap-2.5">
-          <div className="h-8 w-[3px] rounded-full bg-amber-300/95" />
-          <div>
-            <p className="text-sm font-medium tracking-wide text-white">{activeTitle}</p>
-            <p className="text-[11px] text-amber-200/80">{activeSub}</p>
+      {/* Top Glass Header (hidden in Fullscreen mode!) */}
+      {!isFullscreen && (
+        <header className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-center justify-between gap-2 p-2.5 sm:flex-wrap sm:gap-3 sm:p-4">
+          <div className="pointer-events-auto flex items-center gap-2 rounded-xl border border-white/10 bg-zinc-950/65 px-2.5 py-1.5 backdrop-blur-xl shadow-2xl sm:gap-3 sm:rounded-2xl sm:px-4 sm:py-2.5">
+            <div className="h-5 w-[3px] rounded-full bg-amber-300 sm:h-7" />
+            <div>
+              <h1 className="text-xs font-semibold tracking-wide text-zinc-50 sm:text-sm">
+                Gopipura
+              </h1>
+              <p className="hidden text-[11px] tracking-wider text-amber-200/80 uppercase sm:block">
+                Sr. No. 104/32, Malyan · 1st Floor Walkthrough
+              </p>
+            </div>
           </div>
-        </div>
-      </div>
 
-      {/* Bottom Dock: Flat/Room Selector + Auto-Tour Scrubber */}
-      <footer className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex flex-col gap-2 p-3 sm:p-4">
-        <div className="pointer-events-auto mx-auto flex w-full max-w-6xl flex-col gap-1.5 rounded-2xl border border-white/10 bg-zinc-950/76 p-2.5 backdrop-blur-xl shadow-2xl">
-          {/* Flat Group Selector Row */}
-          {meta && (
-            <div className="flex flex-wrap items-center gap-1.5">
-              {meta.viewpoints
-                .filter((v) => v.group === 'core')
-                .map((vp) => (
-                  <button
-                    key={vp.id}
-                    onClick={() => selectViewpoint(vp)}
-                    className={`shrink-0 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
-                      activeView === vp.id && !tourPlaying
-                        ? 'border-amber-300/60 bg-amber-300/20 text-amber-200'
-                        : 'border-white/10 bg-white/5 text-zinc-300 hover:border-white/20 hover:text-white'
-                    }`}
-                  >
-                    {vp.label}
-                  </button>
-                ))}
-              <div className="mx-1 h-4 w-px bg-white/12 hidden sm:block" />
-              {[
-                ['101', '101 · Scandinavian'],
-                ['104', '104 · Luxury'],
-                ['102', '102 · Traditional'],
-                ['103', '103 · Modern'],
-              ].map(([grp, label]) => (
+          <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
+            {/* Lighting Mood Switcher */}
+            <div className="flex items-center rounded-xl border border-white/10 bg-zinc-950/65 p-0.5 backdrop-blur-xl sm:p-1">
+              {(
+                [
+                  ['golden', Sunrise, 'Golden'],
+                  ['day', Sun, 'Day'],
+                  ['evening', Moon, 'Evening'],
+                ] as const
+              ).map(([key, Icon, label]) => (
                 <button
-                  key={grp}
-                  onClick={() => selectFlatGroup(grp)}
-                  className={`shrink-0 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
-                    activeGroup === grp && !tourPlaying
-                      ? 'border-amber-300/70 bg-amber-300/22 text-amber-200'
-                      : 'border-white/10 bg-white/5 text-zinc-300 hover:border-white/20 hover:text-white'
+                  key={key}
+                  onClick={() => setMood(key)}
+                  title={label}
+                  className={`flex items-center gap-1.5 rounded-lg p-1.5 text-xs font-medium transition sm:px-2.5 sm:py-1.5 ${
+                    mood === key
+                      ? 'bg-amber-300/20 text-amber-200 shadow-inner'
+                      : 'text-zinc-400 hover:text-zinc-100'
                   }`}
                 >
-                  {label}
+                  <Icon className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">{label}</span>
                 </button>
               ))}
             </div>
-          )}
 
-          {/* Room Chips for Active Flat (Hall, Kitchen, Bed 1, Bed 2, Bath 1, Bath 2) */}
-          {flatRooms.length > 0 && !tourPlaying && (
-            <div className="flex items-center gap-1.5 overflow-x-auto pt-0.5 scrollbar-none">
-              <span className="shrink-0 pl-0.5 pr-1 text-[10px] uppercase tracking-wider text-amber-200/70">
-                Rooms:
-              </span>
-              {flatRooms.map((vp) => (
-                <button
-                  key={vp.id}
-                  onClick={() => selectViewpoint(vp)}
-                  className={`shrink-0 rounded-md border px-2.5 py-0.5 text-[11px] font-medium transition ${
-                    activeView === vp.id
-                      ? 'border-amber-300/70 bg-amber-300/20 text-amber-100'
-                      : 'border-white/8 bg-white/[0.03] text-zinc-300 hover:border-white/25 hover:text-white'
-                  }`}
-                >
-                  {vp.label.replace(/^\d+\s*·\s*/, '')}
-                </button>
-              ))}
-            </div>
-          )}
-
-          {/* Auto-Tour Playback Bar */}
-          <div className="flex items-center gap-2.5 px-0.5 pt-0.5">
+            {/* Ceiling Cutaway Toggle */}
             <button
-              onClick={toggleTour}
-              className="flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-amber-300 px-3 text-xs font-semibold text-zinc-950 transition hover:bg-amber-200"
+              onClick={() => setShowCeiling((c) => !c)}
+              className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-zinc-950/65 p-2 text-xs font-medium text-zinc-200 backdrop-blur-xl transition hover:border-amber-300/40 hover:text-amber-200 sm:px-3 sm:py-2"
+              title="Toggle Ceiling / Cutaway"
             >
-              {tourPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-              <span>{tourPlaying ? 'Pause' : 'Full Tour'}</span>
+              {showCeiling ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5 text-amber-300" />}
+              <span className="hidden sm:inline">{showCeiling ? 'Ceiling On' : 'Cutaway'}</span>
             </button>
 
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.001}
-              value={tourProgress}
-              onChange={(e) => {
-                setTourProgress(parseFloat(e.target.value))
-                if (!tourPlaying) {
-                  setShowCeiling(true)
-                  setNavMode('orbit')
-                  setTourPlaying(true)
-                }
-              }}
-              className="h-1 flex-1 cursor-pointer appearance-none rounded-full bg-zinc-700 accent-amber-300"
-            />
-
-            <span className="shrink-0 font-mono text-[10px] text-zinc-400">
-              {fmtTime(tourProgress * tourDurSec)} / {fmtTime(tourDurSec)}
-            </span>
-
-            <button
-              onClick={() =>
-                setTourSpeed((s) => (s === 1 ? 1.5 : s === 1.5 ? 2 : s === 2 ? 0.5 : 1))
-              }
-              className="w-10 shrink-0 rounded-md border border-white/10 bg-white/5 py-1 font-mono text-[10px] text-zinc-300 hover:text-white"
-              title="Playback Speed"
-            >
-              {tourSpeed}×
-            </button>
-
+            {/* Navigation Mode Toggle */}
             <button
               onClick={() => {
                 setTourPlaying(false)
-                setTourProgress(0)
-                setActiveGroup('core')
-                const lobby = meta?.viewpoints.find((v) => v.id === 'lobby')
-                if (lobby) selectViewpoint(lobby)
+                setNavMode((n) => (n === 'orbit' ? 'walk' : 'orbit'))
               }}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-zinc-300 hover:text-white"
-              title="Reset to Lobby"
+              title={navMode === 'walk' ? 'Free Walk (WASD)' : 'Orbit View'}
+              className={`flex items-center gap-1.5 rounded-xl border p-2 text-xs font-medium backdrop-blur-xl transition sm:px-3 sm:py-2 ${
+                navMode === 'walk'
+                  ? 'border-amber-300/60 bg-amber-300/20 text-amber-200'
+                  : 'border-white/10 bg-zinc-950/65 text-zinc-200 hover:border-amber-300/40'
+              }`}
             >
-              <RotateCcw className="h-3.5 w-3.5" />
+              {navMode === 'walk' ? <Footprints className="h-3.5 w-3.5" /> : <Camera className="h-3.5 w-3.5" />}
+              <span className="hidden sm:inline">{navMode === 'walk' ? 'Free Walk' : 'Orbit View'}</span>
+            </button>
+
+            {/* Fullscreen + Landscape Rotate Button */}
+            <button
+              onClick={enterFullscreenRotate}
+              title="Fullscreen & Rotate to Landscape"
+              className="flex items-center gap-1.5 rounded-xl border border-amber-300/50 bg-zinc-950/72 p-2 text-xs font-medium text-amber-200 backdrop-blur-xl transition hover:border-amber-300 hover:bg-zinc-900/90 sm:px-3 sm:py-2"
+            >
+              <Maximize2 className="h-3.5 w-3.5" />
+              <span className="hidden md:inline">Fullscreen</span>
             </button>
           </div>
+        </header>
+      )}
+
+      {/* Free Walk Hint */}
+      {!isFullscreen && navMode === 'walk' && (
+        <div className="pointer-events-none fixed left-1/2 top-16 z-20 -translate-x-1/2 rounded-full border border-amber-300/30 bg-zinc-950/75 px-3 py-1 text-[10px] text-amber-100 backdrop-blur-md sm:top-20 sm:px-4 sm:py-1.5 sm:text-[11px]">
+          Drag to look · <span className="font-mono text-amber-300">W A S D</span> walk · <span className="font-mono text-amber-300">Shift</span> sprint
         </div>
-      </footer>
+      )}
+
+      {/* Lower-Left Minimalist Architectural Caption (compact on mobile, hidden in fullscreen!) */}
+      {!isFullscreen && (
+        <div
+          className={`pointer-events-none fixed left-2.5 z-20 rounded-xl border border-white/10 bg-zinc-950/65 px-2.5 py-1.5 backdrop-blur-xl transition-all sm:left-4 sm:px-4 sm:py-2.5 ${
+            drawerOpen ? 'bottom-[104px] sm:bottom-[142px]' : 'bottom-14 sm:bottom-20'
+          }`}
+        >
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            <div className="h-6 w-[2.5px] rounded-full bg-amber-300/95 sm:h-8 sm:w-[3px]" />
+            <div>
+              <p className="text-[11px] font-medium tracking-wide text-white sm:text-sm">{activeTitle}</p>
+              <p className="text-[9px] text-amber-200/80 sm:text-[11px]">{activeSub}</p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Bottom Dock: Collapsible on Mobile, Full Bar on Desktop (hidden in Fullscreen!) */}
+      {!isFullscreen && (
+        <footer className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex flex-col gap-1.5 p-2 sm:gap-2 sm:p-4">
+          <div className="pointer-events-auto mx-auto flex w-full max-w-6xl flex-col gap-1.5 rounded-2xl border border-white/10 bg-zinc-950/78 p-1.5 backdrop-blur-xl shadow-2xl sm:p-2.5">
+            {/* Collapsible Flat & Room Selectors */}
+            {drawerOpen && meta && (
+              <>
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none sm:flex-wrap sm:overflow-visible">
+                  {meta.viewpoints
+                    .filter((v) => v.group === 'core')
+                    .map((vp) => (
+                      <button
+                        key={vp.id}
+                        onClick={() => selectViewpoint(vp)}
+                        className={`shrink-0 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
+                          activeView === vp.id && !tourPlaying
+                            ? 'border-amber-300/60 bg-amber-300/20 text-amber-200'
+                            : 'border-white/10 bg-white/5 text-zinc-300 hover:border-white/20 hover:text-white'
+                        }`}
+                      >
+                        {vp.label}
+                      </button>
+                    ))}
+                  <div className="mx-1 hidden h-4 w-px bg-white/12 sm:block" />
+                  {[
+                    ['101', '101 · Scandinavian', '101'],
+                    ['104', '104 · Luxury', '104'],
+                    ['102', '102 · Traditional', '102'],
+                    ['103', '103 · Modern', '103'],
+                  ].map(([grp, label, shortLabel]) => (
+                    <button
+                      key={grp}
+                      onClick={() => selectFlatGroup(grp)}
+                      className={`shrink-0 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
+                        activeGroup === grp && !tourPlaying
+                          ? 'border-amber-300/70 bg-amber-300/22 text-amber-200'
+                          : 'border-white/10 bg-white/5 text-zinc-300 hover:border-white/20 hover:text-white'
+                      }`}
+                    >
+                      <span className="sm:hidden">{shortLabel}</span>
+                      <span className="hidden sm:inline">{label}</span>
+                    </button>
+                  ))}
+                </div>
+
+                {/* Room Chips for Active Flat */}
+                {flatRooms.length > 0 && !tourPlaying && (
+                  <div className="flex items-center gap-1.5 overflow-x-auto pt-0.5 scrollbar-none">
+                    <span className="shrink-0 pl-0.5 pr-1 text-[10px] uppercase tracking-wider text-amber-200/70">
+                      Rooms:
+                    </span>
+                    {flatRooms.map((vp) => (
+                      <button
+                        key={vp.id}
+                        onClick={() => selectViewpoint(vp)}
+                        className={`shrink-0 rounded-md border px-2.5 py-0.5 text-[11px] font-medium transition ${
+                          activeView === vp.id
+                            ? 'border-amber-300/70 bg-amber-300/20 text-amber-100'
+                            : 'border-white/8 bg-white/[0.03] text-zinc-300 hover:border-white/25 hover:text-white'
+                        }`}
+                      >
+                        {vp.label.replace(/^\d+\s*·\s*/, '')}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+
+            {/* Slim Auto-Tour Playback Bar (always visible when not fullscreen) */}
+            <div className="flex items-center gap-2 px-0.5">
+              <button
+                onClick={toggleTour}
+                className="flex h-7 shrink-0 items-center gap-1 rounded-lg bg-amber-300 px-2.5 text-[11px] font-semibold text-zinc-950 transition hover:bg-amber-200 sm:h-8 sm:gap-1.5 sm:px-3 sm:text-xs"
+              >
+                {tourPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                <span>{tourPlaying ? 'Pause' : 'Tour'}</span>
+              </button>
+
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.001}
+                value={tourProgress}
+                onChange={(e) => {
+                  setTourProgress(parseFloat(e.target.value))
+                  if (!tourPlaying) {
+                    setShowCeiling(true)
+                    setNavMode('orbit')
+                    setTourPlaying(true)
+                  }
+                }}
+                className="h-1 flex-1 cursor-pointer appearance-none rounded-full bg-zinc-700 accent-amber-300"
+              />
+
+              <span className="shrink-0 font-mono text-[10px] text-zinc-400">
+                {fmtTime(tourProgress * tourDurSec)}
+                <span className="hidden sm:inline"> / {fmtTime(tourDurSec)}</span>
+              </span>
+
+              <button
+                onClick={() =>
+                  setTourSpeed((s) => (s === 1 ? 1.5 : s === 1.5 ? 2 : s === 2 ? 0.5 : 1))
+                }
+                className="hidden w-10 shrink-0 rounded-md border border-white/10 bg-white/5 py-1 font-mono text-[10px] text-zinc-300 hover:text-white sm:block"
+                title="Playback Speed"
+              >
+                {tourSpeed}×
+              </button>
+
+              <button
+                onClick={() => setDrawerOpen((o) => !o)}
+                className="flex h-7 shrink-0 items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2 text-[11px] font-medium text-zinc-200 hover:text-white sm:h-8 sm:px-2.5"
+                title={drawerOpen ? 'Hide Flats & Rooms' : 'Show Flats & Rooms'}
+              >
+                <span className="text-[10px] sm:text-[11px]">Rooms</span>
+                {drawerOpen ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronUp className="h-3.5 w-3.5" />}
+              </button>
+
+              <button
+                onClick={() => {
+                  setTourPlaying(false)
+                  setTourProgress(0)
+                  setActiveGroup('core')
+                  const lobby = meta?.viewpoints.find((v) => v.id === 'lobby')
+                  if (lobby) selectViewpoint(lobby)
+                }}
+                className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-zinc-300 hover:text-white sm:flex"
+                title="Reset to Lobby"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        </footer>
+      )}
     </div>
   )
 }
