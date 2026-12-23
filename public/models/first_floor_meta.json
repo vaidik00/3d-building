@@ -1,0 +1,2586 @@
+{
+  "lights": [
+    {
+      "name": "DayBounce_-1_N",
+      "type": "AREA",
+      "pos": [
+        -7.541,
+        1.4,
+        -1.574
+      ],
+      "energy": 78.0,
+      "color": [
+        1.0,
+        0.913,
+        0.791
+      ],
+      "size": 2.2
+    },
+    {
+      "name": "DayBounce_-1_S",
+      "type": "AREA",
+      "pos": [
+        -7.541,
+        1.4,
+        1.62
+      ],
+      "energy": 78.0,
+      "color": [
+        1.0,
+        0.913,
+        0.791
+      ],
+      "size": 2.2
+    },
+    {
+      "name": "DayBounce_1_N",
+      "type": "AREA",
+      "pos": [
+        7.541,
+        1.4,
+        -1.574
+      ],
+      "energy": 78.0,
+      "color": [
+        1.0,
+        0.913,
+        0.791
+      ],
+      "size": 2.2
+    },
+    {
+      "name": "DayBounce_1_S",
+      "type": "AREA",
+      "pos": [
+        7.541,
+        1.4,
+        1.62
+      ],
+      "energy": 78.0,
+      "color": [
+        1.0,
+        0.913,
+        0.791
+      ],
+      "size": 2.2
+    },
+    {
+      "name": "Fill_101_Bed1",
+      "type": "AREA",
+      "pos": [
+        7.13,
+        2.58,
+        -7.87
+      ],
+      "energy": 30.6,
+      "color": [
+        1.0,
+        0.88,
+        0.701
+      ],
+      "size": 2.38
+    },
+    {
+      "name": "Fill_101_Bed2",
+      "type": "AREA",
+      "pos": [
+        3.333,
+        2.58,
+        -7.87
+      ],
+      "energy": 30.6,
+      "color": [
+        1.0,
+        0.88,
+        0.701
+      ],
+      "size": 2.16
+    },
+    {
+      "name": "Fill_101_Kit",
+      "type": "AREA",
+      "pos": [
+        7.13,
+        2.58,
+        -4.745
+      ],
+      "energy": 27.0,
+      "color": [
+        1.0,
+        0.88,
+        0.701
+      ],
+      "size": 2.39
+    },
+    {
+      "name": "Fill_101_Liv",
+      "type": "AREA",
+      "pos": [
+        4.236,
+        2.58,
+        -1.644
+      ],
+      "energy": 43.2,
+      "color": [
+        1.0,
+        0.88,
+        0.701
+      ],
+      "size": 3.56
+    },
+    {
+      "name": "Fill_102_Bed1",
+      "type": "AREA",
+      "pos": [
+        5.463,
+        2.58,
+        7.963
+      ],
+      "energy": 30.6,
+      "color": [
+        1.0,
+        0.88,
+        0.701
+      ],
+      "size": 1.93
+    },
+    {
+      "name": "Fill_102_Bed2",
+      "type": "AREA",
+      "pos": [
+        1.898,
+        2.58,
+        8.565
+      ],
+      "energy": 30.6,
+      "color": [
+        1.0,
+        0.88,
+        0.701
+      ],
+      "size": 2.23
+    },
+    {
+      "name": "Fill_102_Kit",
+      "type": "AREA",
+      "pos": [
+        5.37,
+        2.58,
+        4.398
+      ],
+      "energy": 27.0,
+      "color": [
+        1.0,
+        0.88,
+        0.701
+      ],
+      "size": 1.87
+    },
+    {
+      "name": "Fill_102_Liv",
+      "type": "AREA",
+      "pos": [
+        4.236,
+        2.58,
+        1.516
+      ],
+      "energy": 43.2,
+      "color": [
+        1.0,
+        0.88,
+        0.701
+      ],
+      "size": 3.56
+    },
+    {
+      "name": "Fill_103_Bed1",
+      "type": "AREA",
+      "pos": [
+        -5.463,
+        2.58,
+        7.963
+      ],
+      "energy": 30.6,
+      "color": [
+        1.0,
+        0.88,
+        0.701
+      ],
+      "size": 1.93
+    },
+    {
+      "name": "Fill_103_Bed2",
+      "type": "AREA",
+      "pos": [
+        -1.898,
+        2.58,
+        8.565
+      ],
+      "energy": 30.6,
+      "color": [
+        1.0,
+        0.88,
+        0.701
+      ],
+      "size": 2.23
+    },
+    {
+      "name": "Fill_103_Kit",
+      "type": "AREA",
+      "pos": [
+        -5.37,
+        2.58,
+        4.398
+      ],
+      "energy": 27.0,
+      "color": [
+        1.0,
+        0.88,
+        0.701
+      ],
+      "size": 1.87
+    },
+    {
+      "name": "Fill_103_Liv",
+      "type": "AREA",
+      "pos": [
+        -4.236,
+        2.58,
+        1.516
+      ],
+      "energy": 43.2,
+      "color": [
+        1.0,
+        0.88,
+        0.701
+      ],
+      "size": 3.56
+    },
+    {
+      "name": "Fill_104_Bed1",
+      "type": "AREA",
+      "pos": [
+        -7.13,
+        2.58,
+        -7.87
+      ],
+      "energy": 30.6,
+      "color": [
+        1.0,
+        0.88,
+        0.701
+      ],
+      "size": 2.38
+    },
+    {
+      "name": "Fill_104_Bed2",
+      "type": "AREA",
+      "pos": [
+        -3.333,
+        2.58,
+        -7.87
+      ],
+      "energy": 30.6,
+      "color": [
+        1.0,
+        0.88,
+        0.701
+      ],
+      "size": 2.16
+    },
+    {
+      "name": "Fill_104_Kit",
+      "type": "AREA",
+      "pos": [
+        -7.13,
+        2.58,
+        -4.745
+      ],
+      "energy": 27.0,
+      "color": [
+        1.0,
+        0.88,
+        0.701
+      ],
+      "size": 2.39
+    },
+    {
+      "name": "Fill_104_Liv",
+      "type": "AREA",
+      "pos": [
+        -4.236,
+        2.58,
+        -1.644
+      ],
+      "energy": 43.2,
+      "color": [
+        1.0,
+        0.88,
+        0.701
+      ],
+      "size": 3.56
+    },
+    {
+      "name": "Fill_Lobby",
+      "type": "AREA",
+      "pos": [
+        0.0,
+        2.58,
+        -0.359
+      ],
+      "energy": 40.5,
+      "color": [
+        1.0,
+        0.88,
+        0.701
+      ],
+      "size": 1.65
+    },
+    {
+      "name": "Lobby_Spot_485",
+      "type": "SPOT",
+      "pos": [
+        0.0,
+        2.75,
+        -1.852
+      ],
+      "energy": 55.0,
+      "color": [
+        1.0,
+        0.776,
+        0.515
+      ],
+      "size": 1.0
+    },
+    {
+      "name": "Lobby_Spot_550",
+      "type": "SPOT",
+      "pos": [
+        0.0,
+        2.75,
+        -0.347
+      ],
+      "energy": 55.0,
+      "color": [
+        1.0,
+        0.776,
+        0.515
+      ],
+      "size": 1.0
+    },
+    {
+      "name": "Lobby_Spot_615",
+      "type": "SPOT",
+      "pos": [
+        0.0,
+        2.75,
+        1.157
+      ],
+      "energy": 55.0,
+      "color": [
+        1.0,
+        0.776,
+        0.515
+      ],
+      "size": 1.0
+    }
+  ],
+  "viewpoints": [
+    {
+      "id": "cutaway",
+      "group": "core",
+      "label": "Floor Plan",
+      "subtitle": "Gopipura \u00b7 Complete 1st Floor Plan",
+      "pos": [
+        0.0,
+        38.5,
+        13.5
+      ],
+      "target": [
+        0.0,
+        0.0,
+        1.3
+      ],
+      "cutaway": true,
+      "fov": 38
+    },
+    {
+      "id": "lobby",
+      "group": "core",
+      "label": "Lobby",
+      "subtitle": "Lift Core, Marble & Oak Slats",
+      "pos": [
+        0.0,
+        1.56,
+        -2.245
+      ],
+      "target": [
+        0.0,
+        1.4,
+        2.083
+      ],
+      "cutaway": false,
+      "fov": 62
+    },
+    {
+      "id": "101_living",
+      "group": "101",
+      "label": "101 \u00b7 Hall",
+      "subtitle": "Scandinavian \u2014 Living Room & Balcony",
+      "pos": [
+        2.662,
+        1.5,
+        -0.81
+      ],
+      "target": [
+        5.532,
+        1.15,
+        -2.477
+      ],
+      "cutaway": false,
+      "fov": 62
+    },
+    {
+      "id": "101_kitchen",
+      "group": "101",
+      "label": "101 \u00b7 Kitchen",
+      "subtitle": "Scandinavian \u2014 Counter, Dining & Fridge",
+      "pos": [
+        5.718,
+        1.46,
+        -3.403
+      ],
+      "target": [
+        8.032,
+        1.12,
+        -4.861
+      ],
+      "cutaway": false,
+      "fov": 62
+    },
+    {
+      "id": "101_bed1",
+      "group": "101",
+      "label": "101 \u00b7 Bed 1",
+      "subtitle": "Scandinavian \u2014 Master Bedroom",
+      "pos": [
+        5.903,
+        1.46,
+        -6.829
+      ],
+      "target": [
+        8.032,
+        1.1,
+        -8.333
+      ],
+      "cutaway": false,
+      "fov": 62
+    },
+    {
+      "id": "101_bed2",
+      "group": "101",
+      "label": "101 \u00b7 Bed 2",
+      "subtitle": "Scandinavian \u2014 Guest Bedroom",
+      "pos": [
+        4.19,
+        1.46,
+        -7.523
+      ],
+      "target": [
+        2.523,
+        1.1,
+        -8.264
+      ],
+      "cutaway": false,
+      "fov": 64
+    },
+    {
+      "id": "101_bath1",
+      "group": "101",
+      "label": "101 \u00b7 Bath 1",
+      "subtitle": "Scandinavian \u2014 Bed 2 Attached Bath",
+      "pos": [
+        3.542,
+        1.44,
+        -5.764
+      ],
+      "target": [
+        1.875,
+        1.04,
+        -5.625
+      ],
+      "cutaway": false,
+      "fov": 72
+    },
+    {
+      "id": "101_bath2",
+      "group": "101",
+      "label": "101 \u00b7 Bath 2",
+      "subtitle": "Scandinavian \u2014 Common Washroom",
+      "pos": [
+        4.745,
+        1.44,
+        -3.681
+      ],
+      "target": [
+        3.218,
+        1.04,
+        -4.421
+      ],
+      "cutaway": false,
+      "fov": 72
+    },
+    {
+      "id": "104_living",
+      "group": "104",
+      "label": "104 \u00b7 Hall",
+      "subtitle": "Luxury \u2014 Living Room & Balcony",
+      "pos": [
+        -2.662,
+        1.5,
+        -0.81
+      ],
+      "target": [
+        -5.532,
+        1.15,
+        -2.477
+      ],
+      "cutaway": false,
+      "fov": 62
+    },
+    {
+      "id": "104_kitchen",
+      "group": "104",
+      "label": "104 \u00b7 Kitchen",
+      "subtitle": "Luxury \u2014 Counter, Dining & Fridge",
+      "pos": [
+        -5.718,
+        1.46,
+        -3.403
+      ],
+      "target": [
+        -8.032,
+        1.12,
+        -4.861
+      ],
+      "cutaway": false,
+      "fov": 62
+    },
+    {
+      "id": "104_bed1",
+      "group": "104",
+      "label": "104 \u00b7 Bed 1",
+      "subtitle": "Luxury \u2014 Master Bedroom",
+      "pos": [
+        -5.903,
+        1.46,
+        -6.829
+      ],
+      "target": [
+        -8.032,
+        1.1,
+        -8.333
+      ],
+      "cutaway": false,
+      "fov": 62
+    },
+    {
+      "id": "104_bed2",
+      "group": "104",
+      "label": "104 \u00b7 Bed 2",
+      "subtitle": "Luxury \u2014 Guest Bedroom",
+      "pos": [
+        -4.19,
+        1.46,
+        -7.523
+      ],
+      "target": [
+        -2.523,
+        1.1,
+        -8.264
+      ],
+      "cutaway": false,
+      "fov": 64
+    },
+    {
+      "id": "104_bath1",
+      "group": "104",
+      "label": "104 \u00b7 Bath 1",
+      "subtitle": "Luxury \u2014 Bed 2 Attached Bath",
+      "pos": [
+        -3.542,
+        1.44,
+        -5.764
+      ],
+      "target": [
+        -1.875,
+        1.04,
+        -5.625
+      ],
+      "cutaway": false,
+      "fov": 72
+    },
+    {
+      "id": "104_bath2",
+      "group": "104",
+      "label": "104 \u00b7 Bath 2",
+      "subtitle": "Luxury \u2014 Common Washroom",
+      "pos": [
+        -4.745,
+        1.44,
+        -3.681
+      ],
+      "target": [
+        -3.218,
+        1.04,
+        -4.421
+      ],
+      "cutaway": false,
+      "fov": 72
+    },
+    {
+      "id": "102_living",
+      "group": "102",
+      "label": "102 \u00b7 Hall",
+      "subtitle": "Traditional \u2014 Living Room & Balcony",
+      "pos": [
+        2.847,
+        1.5,
+        0.995
+      ],
+      "target": [
+        5.579,
+        1.15,
+        2.384
+      ],
+      "cutaway": false,
+      "fov": 62
+    },
+    {
+      "id": "102_kitchen",
+      "group": "102",
+      "label": "102 \u00b7 Kitchen",
+      "subtitle": "Traditional \u2014 Counter, Dining & Fridge",
+      "pos": [
+        4.051,
+        1.46,
+        4.097
+      ],
+      "target": [
+        6.782,
+        1.1,
+        4.375
+      ],
+      "cutaway": false,
+      "fov": 66
+    },
+    {
+      "id": "102_bed1",
+      "group": "102",
+      "label": "102 \u00b7 Bed 1",
+      "subtitle": "Traditional \u2014 Master Bedroom",
+      "pos": [
+        4.329,
+        1.46,
+        6.481
+      ],
+      "target": [
+        6.065,
+        1.1,
+        8.264
+      ],
+      "cutaway": false,
+      "fov": 64
+    },
+    {
+      "id": "102_bed2",
+      "group": "102",
+      "label": "102 \u00b7 Bed 2",
+      "subtitle": "Traditional \u2014 Bedroom 2",
+      "pos": [
+        2.708,
+        1.46,
+        7.986
+      ],
+      "target": [
+        1.088,
+        1.1,
+        8.727
+      ],
+      "cutaway": false,
+      "fov": 68
+    },
+    {
+      "id": "102_bath1",
+      "group": "102",
+      "label": "102 \u00b7 Bath 1",
+      "subtitle": "Traditional \u2014 Common Washroom",
+      "pos": [
+        1.69,
+        1.44,
+        4.884
+      ],
+      "target": [
+        1.505,
+        1.04,
+        3.542
+      ],
+      "cutaway": false,
+      "fov": 74
+    },
+    {
+      "id": "102_bath2",
+      "group": "102",
+      "label": "102 \u00b7 Bath 2",
+      "subtitle": "Traditional \u2014 Bed 2 Attached Bath",
+      "pos": [
+        1.181,
+        1.44,
+        6.458
+      ],
+      "target": [
+        1.042,
+        1.04,
+        5.81
+      ],
+      "cutaway": false,
+      "fov": 74
+    },
+    {
+      "id": "103_living",
+      "group": "103",
+      "label": "103 \u00b7 Hall",
+      "subtitle": "Modern \u2014 Living Room & Balcony",
+      "pos": [
+        -2.847,
+        1.5,
+        0.995
+      ],
+      "target": [
+        -5.579,
+        1.15,
+        2.384
+      ],
+      "cutaway": false,
+      "fov": 62
+    },
+    {
+      "id": "103_kitchen",
+      "group": "103",
+      "label": "103 \u00b7 Kitchen",
+      "subtitle": "Modern \u2014 Counter, Dining & Fridge",
+      "pos": [
+        -4.051,
+        1.46,
+        4.097
+      ],
+      "target": [
+        -6.782,
+        1.1,
+        4.375
+      ],
+      "cutaway": false,
+      "fov": 66
+    },
+    {
+      "id": "103_bed1",
+      "group": "103",
+      "label": "103 \u00b7 Bed 1",
+      "subtitle": "Modern \u2014 Master Bedroom",
+      "pos": [
+        -4.329,
+        1.46,
+        6.481
+      ],
+      "target": [
+        -6.065,
+        1.1,
+        8.264
+      ],
+      "cutaway": false,
+      "fov": 64
+    },
+    {
+      "id": "103_bed2",
+      "group": "103",
+      "label": "103 \u00b7 Bed 2",
+      "subtitle": "Modern \u2014 Bedroom 2",
+      "pos": [
+        -2.708,
+        1.46,
+        7.986
+      ],
+      "target": [
+        -1.088,
+        1.1,
+        8.727
+      ],
+      "cutaway": false,
+      "fov": 68
+    },
+    {
+      "id": "103_bath1",
+      "group": "103",
+      "label": "103 \u00b7 Bath 1",
+      "subtitle": "Modern \u2014 Common Washroom",
+      "pos": [
+        -1.69,
+        1.44,
+        4.884
+      ],
+      "target": [
+        -1.505,
+        1.04,
+        3.542
+      ],
+      "cutaway": false,
+      "fov": 74
+    },
+    {
+      "id": "103_bath2",
+      "group": "103",
+      "label": "103 \u00b7 Bath 2",
+      "subtitle": "Modern \u2014 Bed 2 Attached Bath",
+      "pos": [
+        -1.181,
+        1.44,
+        6.458
+      ],
+      "target": [
+        -1.042,
+        1.04,
+        5.81
+      ],
+      "cutaway": false,
+      "fov": 74
+    }
+  ],
+  "tour": [
+    {
+      "t": 0.0,
+      "pos": [
+        0.0,
+        1.56,
+        -2.245
+      ],
+      "target": [
+        0.0,
+        1.4,
+        2.083
+      ],
+      "room": "Arrival Lobby",
+      "flat": "Lift Core \u00b7 Marble & Oak Slats"
+    },
+    {
+      "t": 0.01694,
+      "pos": [
+        0.0,
+        1.52,
+        -0.579
+      ],
+      "target": [
+        2.153,
+        1.35,
+        -0.579
+      ],
+      "room": "Heading to Flat 101",
+      "flat": "Scandinavian Residence"
+    },
+    {
+      "t": 0.02463,
+      "pos": [
+        0.671,
+        1.5,
+        -0.579
+      ],
+      "target": [
+        2.477,
+        1.3,
+        -1.042
+      ],
+      "room": "Flat 101 \u00b7 Entrance",
+      "flat": "Flat 101 \u00b7 Scandinavian"
+    },
+    {
+      "t": 0.03156,
+      "pos": [
+        2.13,
+        1.5,
+        -0.625
+      ],
+      "target": [
+        5.023,
+        1.22,
+        -1.782
+      ],
+      "room": "Flat 101 \u00b7 Living Room",
+      "flat": "Flat 101 \u00b7 Scandinavian"
+    },
+    {
+      "t": 0.0408,
+      "pos": [
+        2.824,
+        1.5,
+        -0.856
+      ],
+      "target": [
+        6.065,
+        1.18,
+        -1.782
+      ],
+      "room": "Flat 101 \u00b7 Living Room",
+      "flat": "Flat 101 \u00b7 Scandinavian"
+    },
+    {
+      "t": 0.05235,
+      "pos": [
+        4.907,
+        1.5,
+        -0.856
+      ],
+      "target": [
+        3.75,
+        1.18,
+        -0.347
+      ],
+      "room": "Flat 101 \u00b7 Living Room",
+      "flat": "Flat 101 \u00b7 Scandinavian"
+    },
+    {
+      "t": 0.06313,
+      "pos": [
+        5.764,
+        1.48,
+        -1.62
+      ],
+      "target": [
+        3.75,
+        1.2,
+        -2.245
+      ],
+      "room": "Flat 101 \u00b7 Living Room",
+      "flat": "Flat 101 \u00b7 Scandinavian"
+    },
+    {
+      "t": 0.07236,
+      "pos": [
+        5.764,
+        1.48,
+        -2.94
+      ],
+      "target": [
+        7.454,
+        1.15,
+        -4.63
+      ],
+      "room": "Flat 101 \u00b7 Kitchen",
+      "flat": "Flat 101 \u00b7 Scandinavian"
+    },
+    {
+      "t": 0.08006,
+      "pos": [
+        5.764,
+        1.46,
+        -4.005
+      ],
+      "target": [
+        7.847,
+        1.08,
+        -3.866
+      ],
+      "room": "Flat 101 \u00b7 Kitchen",
+      "flat": "Flat 101 \u00b7 Scandinavian"
+    },
+    {
+      "t": 0.09084,
+      "pos": [
+        5.764,
+        1.46,
+        -4.56
+      ],
+      "target": [
+        7.454,
+        1.15,
+        -5.532
+      ],
+      "room": "Flat 101 \u00b7 Dining",
+      "flat": "Flat 101 \u00b7 Scandinavian"
+    },
+    {
+      "t": 0.10008,
+      "pos": [
+        5.579,
+        1.46,
+        -3.819
+      ],
+      "target": [
+        3.75,
+        1.18,
+        -4.167
+      ],
+      "room": "Flat 101 \u00b7 Common Bath",
+      "flat": "Flat 101 \u00b7 Scandinavian"
+    },
+    {
+      "t": 0.10624,
+      "pos": [
+        4.421,
+        1.44,
+        -3.727
+      ],
+      "target": [
+        3.218,
+        1.06,
+        -4.375
+      ],
+      "room": "Flat 101 \u00b7 Common Bath",
+      "flat": "Flat 101 \u00b7 Scandinavian"
+    },
+    {
+      "t": 0.11855,
+      "pos": [
+        5.579,
+        1.46,
+        -3.819
+      ],
+      "target": [
+        5.718,
+        1.2,
+        -5.671
+      ],
+      "room": "Flat 101 \u00b7 Passage",
+      "flat": "Flat 101 \u00b7 Scandinavian"
+    },
+    {
+      "t": 0.12471,
+      "pos": [
+        5.764,
+        1.48,
+        -5.44
+      ],
+      "target": [
+        5.764,
+        1.25,
+        -7.292
+      ],
+      "room": "Flat 101 \u00b7 Bedroom 1",
+      "flat": "Flat 101 \u00b7 Scandinavian"
+    },
+    {
+      "t": 0.13164,
+      "pos": [
+        5.764,
+        1.46,
+        -6.944
+      ],
+      "target": [
+        7.801,
+        1.12,
+        -8.102
+      ],
+      "room": "Flat 101 \u00b7 Bedroom 1",
+      "flat": "Flat 101 \u00b7 Scandinavian"
+    },
+    {
+      "t": 0.14396,
+      "pos": [
+        5.995,
+        1.46,
+        -7.94
+      ],
+      "target": [
+        7.986,
+        1.1,
+        -8.333
+      ],
+      "room": "Flat 101 \u00b7 Bedroom 1",
+      "flat": "Flat 101 \u00b7 Scandinavian"
+    },
+    {
+      "t": 0.15473,
+      "pos": [
+        5.764,
+        1.48,
+        -6.25
+      ],
+      "target": [
+        4.676,
+        1.25,
+        -5.532
+      ],
+      "room": "Flat 101 \u00b7 Passage",
+      "flat": "Flat 101 \u00b7 Scandinavian"
+    },
+    {
+      "t": 0.16166,
+      "pos": [
+        4.699,
+        1.48,
+        -5.532
+      ],
+      "target": [
+        4.56,
+        1.22,
+        -7.292
+      ],
+      "room": "Flat 101 \u00b7 Bedroom 2",
+      "flat": "Flat 101 \u00b7 Scandinavian"
+    },
+    {
+      "t": 0.16859,
+      "pos": [
+        4.236,
+        1.46,
+        -7.407
+      ],
+      "target": [
+        2.569,
+        1.12,
+        -8.171
+      ],
+      "room": "Flat 101 \u00b7 Bedroom 2",
+      "flat": "Flat 101 \u00b7 Scandinavian"
+    },
+    {
+      "t": 0.18091,
+      "pos": [
+        4.213,
+        1.46,
+        -7.523
+      ],
+      "target": [
+        2.523,
+        1.1,
+        -7.94
+      ],
+      "room": "Flat 101 \u00b7 Bedroom 2",
+      "flat": "Flat 101 \u00b7 Scandinavian"
+    },
+    {
+      "t": 0.19092,
+      "pos": [
+        3.287,
+        1.46,
+        -7.014
+      ],
+      "target": [
+        3.218,
+        1.12,
+        -5.532
+      ],
+      "room": "Flat 101 \u00b7 Attached Bath",
+      "flat": "Flat 101 \u00b7 Scandinavian"
+    },
+    {
+      "t": 0.19784,
+      "pos": [
+        3.218,
+        1.44,
+        -5.625
+      ],
+      "target": [
+        1.875,
+        1.05,
+        -5.718
+      ],
+      "room": "Flat 101 \u00b7 Attached Bath",
+      "flat": "Flat 101 \u00b7 Scandinavian"
+    },
+    {
+      "t": 0.20939,
+      "pos": [
+        3.218,
+        1.44,
+        -5.718
+      ],
+      "target": [
+        3.588,
+        1.12,
+        -5.023
+      ],
+      "room": "Flat 101 \u00b7 Attached Bath",
+      "flat": "Flat 101 \u00b7 Scandinavian"
+    },
+    {
+      "t": 0.21863,
+      "pos": [
+        3.287,
+        1.48,
+        -7.014
+      ],
+      "target": [
+        4.676,
+        1.22,
+        -7.014
+      ],
+      "room": "Flat 101 \u00b7 Returning",
+      "flat": "Flat 101 \u00b7 Scandinavian"
+    },
+    {
+      "t": 0.22402,
+      "pos": [
+        4.699,
+        1.48,
+        -7.014
+      ],
+      "target": [
+        4.699,
+        1.22,
+        -5.532
+      ],
+      "room": "Flat 101 \u00b7 Returning",
+      "flat": "Flat 101 \u00b7 Scandinavian"
+    },
+    {
+      "t": 0.22864,
+      "pos": [
+        4.699,
+        1.48,
+        -5.532
+      ],
+      "target": [
+        5.764,
+        1.22,
+        -5.532
+      ],
+      "room": "Flat 101 \u00b7 Returning",
+      "flat": "Flat 101 \u00b7 Scandinavian"
+    },
+    {
+      "t": 0.23403,
+      "pos": [
+        5.764,
+        1.48,
+        -5.532
+      ],
+      "target": [
+        5.764,
+        1.22,
+        -2.894
+      ],
+      "room": "Flat 101 \u00b7 Returning",
+      "flat": "Flat 101 \u00b7 Scandinavian"
+    },
+    {
+      "t": 0.24095,
+      "pos": [
+        5.764,
+        1.48,
+        -2.894
+      ],
+      "target": [
+        3.171,
+        1.25,
+        -0.926
+      ],
+      "room": "Flat 101 \u00b7 Returning",
+      "flat": "Flat 101 \u00b7 Scandinavian"
+    },
+    {
+      "t": 0.24788,
+      "pos": [
+        2.593,
+        1.5,
+        -0.718
+      ],
+      "target": [
+        0.625,
+        1.35,
+        -0.579
+      ],
+      "room": "Flat 101 \u00b7 Exit",
+      "flat": "Flat 101 \u00b7 Scandinavian"
+    },
+    {
+      "t": 0.25404,
+      "pos": [
+        0.0,
+        1.52,
+        -0.579
+      ],
+      "target": [
+        -2.245,
+        1.35,
+        -0.579
+      ],
+      "room": "Crossing Lobby to Flat 104",
+      "flat": "Luxury Residence"
+    },
+    {
+      "t": 0.26251,
+      "pos": [
+        -0.671,
+        1.5,
+        -0.579
+      ],
+      "target": [
+        -2.477,
+        1.3,
+        -1.042
+      ],
+      "room": "Flat 104 \u00b7 Entrance",
+      "flat": "Flat 104 \u00b7 Luxury"
+    },
+    {
+      "t": 0.26944,
+      "pos": [
+        -2.13,
+        1.5,
+        -0.625
+      ],
+      "target": [
+        -5.023,
+        1.22,
+        -1.782
+      ],
+      "room": "Flat 104 \u00b7 Living Room",
+      "flat": "Flat 104 \u00b7 Luxury"
+    },
+    {
+      "t": 0.27868,
+      "pos": [
+        -2.824,
+        1.5,
+        -0.856
+      ],
+      "target": [
+        -6.065,
+        1.18,
+        -1.782
+      ],
+      "room": "Flat 104 \u00b7 Living Room",
+      "flat": "Flat 104 \u00b7 Luxury"
+    },
+    {
+      "t": 0.29022,
+      "pos": [
+        -4.907,
+        1.5,
+        -0.856
+      ],
+      "target": [
+        -3.75,
+        1.18,
+        -0.347
+      ],
+      "room": "Flat 104 \u00b7 Living Room",
+      "flat": "Flat 104 \u00b7 Luxury"
+    },
+    {
+      "t": 0.301,
+      "pos": [
+        -5.764,
+        1.48,
+        -1.62
+      ],
+      "target": [
+        -3.75,
+        1.2,
+        -2.245
+      ],
+      "room": "Flat 104 \u00b7 Living Room",
+      "flat": "Flat 104 \u00b7 Luxury"
+    },
+    {
+      "t": 0.31024,
+      "pos": [
+        -5.764,
+        1.48,
+        -2.94
+      ],
+      "target": [
+        -7.454,
+        1.15,
+        -4.63
+      ],
+      "room": "Flat 104 \u00b7 Kitchen",
+      "flat": "Flat 104 \u00b7 Luxury"
+    },
+    {
+      "t": 0.31794,
+      "pos": [
+        -5.764,
+        1.46,
+        -4.005
+      ],
+      "target": [
+        -7.847,
+        1.08,
+        -3.866
+      ],
+      "room": "Flat 104 \u00b7 Kitchen",
+      "flat": "Flat 104 \u00b7 Luxury"
+    },
+    {
+      "t": 0.32871,
+      "pos": [
+        -5.764,
+        1.46,
+        -4.56
+      ],
+      "target": [
+        -7.454,
+        1.15,
+        -5.532
+      ],
+      "room": "Flat 104 \u00b7 Dining",
+      "flat": "Flat 104 \u00b7 Luxury"
+    },
+    {
+      "t": 0.33795,
+      "pos": [
+        -5.579,
+        1.46,
+        -3.819
+      ],
+      "target": [
+        -3.75,
+        1.18,
+        -4.167
+      ],
+      "room": "Flat 104 \u00b7 Common Bath",
+      "flat": "Flat 104 \u00b7 Luxury"
+    },
+    {
+      "t": 0.34411,
+      "pos": [
+        -4.421,
+        1.44,
+        -3.727
+      ],
+      "target": [
+        -3.218,
+        1.06,
+        -4.375
+      ],
+      "room": "Flat 104 \u00b7 Common Bath",
+      "flat": "Flat 104 \u00b7 Luxury"
+    },
+    {
+      "t": 0.35643,
+      "pos": [
+        -5.579,
+        1.46,
+        -3.819
+      ],
+      "target": [
+        -5.718,
+        1.2,
+        -5.671
+      ],
+      "room": "Flat 104 \u00b7 Passage",
+      "flat": "Flat 104 \u00b7 Luxury"
+    },
+    {
+      "t": 0.36259,
+      "pos": [
+        -5.764,
+        1.48,
+        -5.44
+      ],
+      "target": [
+        -5.764,
+        1.25,
+        -7.292
+      ],
+      "room": "Flat 104 \u00b7 Bedroom 1",
+      "flat": "Flat 104 \u00b7 Luxury"
+    },
+    {
+      "t": 0.36952,
+      "pos": [
+        -5.764,
+        1.46,
+        -6.944
+      ],
+      "target": [
+        -7.801,
+        1.12,
+        -8.102
+      ],
+      "room": "Flat 104 \u00b7 Bedroom 1",
+      "flat": "Flat 104 \u00b7 Luxury"
+    },
+    {
+      "t": 0.38183,
+      "pos": [
+        -5.995,
+        1.46,
+        -7.94
+      ],
+      "target": [
+        -7.986,
+        1.1,
+        -8.333
+      ],
+      "room": "Flat 104 \u00b7 Bedroom 1",
+      "flat": "Flat 104 \u00b7 Luxury"
+    },
+    {
+      "t": 0.39261,
+      "pos": [
+        -5.764,
+        1.48,
+        -6.25
+      ],
+      "target": [
+        -4.676,
+        1.25,
+        -5.532
+      ],
+      "room": "Flat 104 \u00b7 Passage",
+      "flat": "Flat 104 \u00b7 Luxury"
+    },
+    {
+      "t": 0.39954,
+      "pos": [
+        -4.699,
+        1.48,
+        -5.532
+      ],
+      "target": [
+        -4.56,
+        1.22,
+        -7.292
+      ],
+      "room": "Flat 104 \u00b7 Bedroom 2",
+      "flat": "Flat 104 \u00b7 Luxury"
+    },
+    {
+      "t": 0.40647,
+      "pos": [
+        -4.236,
+        1.46,
+        -7.407
+      ],
+      "target": [
+        -2.569,
+        1.12,
+        -8.171
+      ],
+      "room": "Flat 104 \u00b7 Bedroom 2",
+      "flat": "Flat 104 \u00b7 Luxury"
+    },
+    {
+      "t": 0.41878,
+      "pos": [
+        -4.213,
+        1.46,
+        -7.523
+      ],
+      "target": [
+        -2.523,
+        1.1,
+        -7.94
+      ],
+      "room": "Flat 104 \u00b7 Bedroom 2",
+      "flat": "Flat 104 \u00b7 Luxury"
+    },
+    {
+      "t": 0.42879,
+      "pos": [
+        -3.287,
+        1.46,
+        -7.014
+      ],
+      "target": [
+        -3.218,
+        1.12,
+        -5.532
+      ],
+      "room": "Flat 104 \u00b7 Attached Bath",
+      "flat": "Flat 104 \u00b7 Luxury"
+    },
+    {
+      "t": 0.43572,
+      "pos": [
+        -3.218,
+        1.44,
+        -5.625
+      ],
+      "target": [
+        -1.875,
+        1.05,
+        -5.718
+      ],
+      "room": "Flat 104 \u00b7 Attached Bath",
+      "flat": "Flat 104 \u00b7 Luxury"
+    },
+    {
+      "t": 0.44727,
+      "pos": [
+        -3.218,
+        1.44,
+        -5.718
+      ],
+      "target": [
+        -3.588,
+        1.12,
+        -5.023
+      ],
+      "room": "Flat 104 \u00b7 Attached Bath",
+      "flat": "Flat 104 \u00b7 Luxury"
+    },
+    {
+      "t": 0.45651,
+      "pos": [
+        -3.287,
+        1.48,
+        -7.014
+      ],
+      "target": [
+        -4.676,
+        1.22,
+        -7.014
+      ],
+      "room": "Flat 104 \u00b7 Returning",
+      "flat": "Flat 104 \u00b7 Luxury"
+    },
+    {
+      "t": 0.46189,
+      "pos": [
+        -4.699,
+        1.48,
+        -7.014
+      ],
+      "target": [
+        -4.699,
+        1.22,
+        -5.532
+      ],
+      "room": "Flat 104 \u00b7 Returning",
+      "flat": "Flat 104 \u00b7 Luxury"
+    },
+    {
+      "t": 0.46651,
+      "pos": [
+        -4.699,
+        1.48,
+        -5.532
+      ],
+      "target": [
+        -5.764,
+        1.22,
+        -5.532
+      ],
+      "room": "Flat 104 \u00b7 Returning",
+      "flat": "Flat 104 \u00b7 Luxury"
+    },
+    {
+      "t": 0.4719,
+      "pos": [
+        -5.764,
+        1.48,
+        -5.532
+      ],
+      "target": [
+        -5.764,
+        1.22,
+        -2.894
+      ],
+      "room": "Flat 104 \u00b7 Returning",
+      "flat": "Flat 104 \u00b7 Luxury"
+    },
+    {
+      "t": 0.47883,
+      "pos": [
+        -5.764,
+        1.48,
+        -2.894
+      ],
+      "target": [
+        -3.171,
+        1.25,
+        -0.926
+      ],
+      "room": "Flat 104 \u00b7 Returning",
+      "flat": "Flat 104 \u00b7 Luxury"
+    },
+    {
+      "t": 0.48576,
+      "pos": [
+        -2.593,
+        1.5,
+        -0.718
+      ],
+      "target": [
+        -0.625,
+        1.35,
+        -0.579
+      ],
+      "room": "Flat 104 \u00b7 Exit",
+      "flat": "Flat 104 \u00b7 Luxury"
+    },
+    {
+      "t": 0.49192,
+      "pos": [
+        0.0,
+        1.52,
+        -0.394
+      ],
+      "target": [
+        0.0,
+        1.4,
+        2.083
+      ],
+      "room": "Arrival Lobby",
+      "flat": "Walking to South Wing"
+    },
+    {
+      "t": 0.49885,
+      "pos": [
+        0.0,
+        1.52,
+        0.463
+      ],
+      "target": [
+        2.153,
+        1.35,
+        0.463
+      ],
+      "room": "Heading to Flat 102",
+      "flat": "Traditional Residence"
+    },
+    {
+      "t": 0.50654,
+      "pos": [
+        0.671,
+        1.5,
+        0.463
+      ],
+      "target": [
+        2.593,
+        1.3,
+        1.042
+      ],
+      "room": "Flat 102 \u00b7 Entrance",
+      "flat": "Flat 102 \u00b7 Traditional"
+    },
+    {
+      "t": 0.51347,
+      "pos": [
+        2.292,
+        1.5,
+        0.625
+      ],
+      "target": [
+        5.37,
+        1.2,
+        2.153
+      ],
+      "room": "Flat 102 \u00b7 Living Room",
+      "flat": "Flat 102 \u00b7 Traditional"
+    },
+    {
+      "t": 0.52425,
+      "pos": [
+        3.125,
+        1.5,
+        0.995
+      ],
+      "target": [
+        6.528,
+        1.18,
+        1.782
+      ],
+      "room": "Flat 102 \u00b7 Living Room",
+      "flat": "Flat 102 \u00b7 Traditional"
+    },
+    {
+      "t": 0.53657,
+      "pos": [
+        4.792,
+        1.5,
+        0.856
+      ],
+      "target": [
+        2.523,
+        1.22,
+        0.926
+      ],
+      "room": "Flat 102 \u00b7 Living Room",
+      "flat": "Flat 102 \u00b7 Traditional"
+    },
+    {
+      "t": 0.54811,
+      "pos": [
+        3.125,
+        1.48,
+        1.62
+      ],
+      "target": [
+        4.792,
+        1.2,
+        0.347
+      ],
+      "room": "Flat 102 \u00b7 Living Room",
+      "flat": "Flat 102 \u00b7 Traditional"
+    },
+    {
+      "t": 0.55812,
+      "pos": [
+        3.171,
+        1.48,
+        3.079
+      ],
+      "target": [
+        3.171,
+        1.22,
+        4.63
+      ],
+      "room": "Flat 102 \u00b7 Inner Passage",
+      "flat": "Flat 102 \u00b7 Traditional"
+    },
+    {
+      "t": 0.56505,
+      "pos": [
+        3.171,
+        1.46,
+        4.329
+      ],
+      "target": [
+        6.458,
+        1.12,
+        4.282
+      ],
+      "room": "Flat 102 \u00b7 Kitchen",
+      "flat": "Flat 102 \u00b7 Traditional"
+    },
+    {
+      "t": 0.57198,
+      "pos": [
+        4.051,
+        1.46,
+        4.097
+      ],
+      "target": [
+        6.782,
+        1.1,
+        4.375
+      ],
+      "room": "Flat 102 \u00b7 Kitchen",
+      "flat": "Flat 102 \u00b7 Traditional"
+    },
+    {
+      "t": 0.58661,
+      "pos": [
+        5.856,
+        1.46,
+        4.097
+      ],
+      "target": [
+        4.653,
+        1.1,
+        4.699
+      ],
+      "room": "Flat 102 \u00b7 Dining",
+      "flat": "Flat 102 \u00b7 Traditional"
+    },
+    {
+      "t": 0.59738,
+      "pos": [
+        5.949,
+        1.46,
+        5.255
+      ],
+      "target": [
+        4.282,
+        1.18,
+        5.671
+      ],
+      "room": "Flat 102 \u00b7 Kitchen",
+      "flat": "Flat 102 \u00b7 Traditional"
+    },
+    {
+      "t": 0.60354,
+      "pos": [
+        4.282,
+        1.46,
+        5.394
+      ],
+      "target": [
+        4.375,
+        1.22,
+        7.014
+      ],
+      "room": "Flat 102 \u00b7 Bedroom 1",
+      "flat": "Flat 102 \u00b7 Traditional"
+    },
+    {
+      "t": 0.61047,
+      "pos": [
+        4.329,
+        1.46,
+        6.551
+      ],
+      "target": [
+        6.065,
+        1.12,
+        8.264
+      ],
+      "room": "Flat 102 \u00b7 Bedroom 1",
+      "flat": "Flat 102 \u00b7 Traditional"
+    },
+    {
+      "t": 0.62433,
+      "pos": [
+        4.444,
+        1.46,
+        8.032
+      ],
+      "target": [
+        6.134,
+        1.1,
+        8.403
+      ],
+      "room": "Flat 102 \u00b7 Bedroom 1",
+      "flat": "Flat 102 \u00b7 Traditional"
+    },
+    {
+      "t": 0.6351,
+      "pos": [
+        4.282,
+        1.46,
+        5.347
+      ],
+      "target": [
+        5.903,
+        1.2,
+        5.162
+      ],
+      "room": "Flat 102 \u00b7 Returning",
+      "flat": "Flat 102 \u00b7 Traditional"
+    },
+    {
+      "t": 0.64126,
+      "pos": [
+        5.949,
+        1.46,
+        5.208
+      ],
+      "target": [
+        5.903,
+        1.2,
+        4.097
+      ],
+      "room": "Flat 102 \u00b7 Returning",
+      "flat": "Flat 102 \u00b7 Traditional"
+    },
+    {
+      "t": 0.64665,
+      "pos": [
+        5.856,
+        1.46,
+        4.097
+      ],
+      "target": [
+        3.773,
+        1.2,
+        4.398
+      ],
+      "room": "Flat 102 \u00b7 Returning",
+      "flat": "Flat 102 \u00b7 Traditional"
+    },
+    {
+      "t": 0.65281,
+      "pos": [
+        3.171,
+        1.46,
+        4.421
+      ],
+      "target": [
+        1.782,
+        1.18,
+        4.282
+      ],
+      "room": "Flat 102 \u00b7 Common Bath",
+      "flat": "Flat 102 \u00b7 Traditional"
+    },
+    {
+      "t": 0.65974,
+      "pos": [
+        1.69,
+        1.44,
+        4.884
+      ],
+      "target": [
+        1.505,
+        1.04,
+        3.542
+      ],
+      "room": "Flat 102 \u00b7 Common Bath",
+      "flat": "Flat 102 \u00b7 Traditional"
+    },
+    {
+      "t": 0.6736,
+      "pos": [
+        3.171,
+        1.46,
+        4.884
+      ],
+      "target": [
+        3.171,
+        1.2,
+        6.551
+      ],
+      "room": "Flat 102 \u00b7 Inner Passage",
+      "flat": "Flat 102 \u00b7 Traditional"
+    },
+    {
+      "t": 0.67975,
+      "pos": [
+        3.171,
+        1.46,
+        6.782
+      ],
+      "target": [
+        2.431,
+        1.2,
+        8.032
+      ],
+      "room": "Flat 102 \u00b7 Bedroom 2",
+      "flat": "Flat 102 \u00b7 Traditional"
+    },
+    {
+      "t": 0.68668,
+      "pos": [
+        2.708,
+        1.46,
+        7.986
+      ],
+      "target": [
+        1.088,
+        1.12,
+        8.727
+      ],
+      "room": "Flat 102 \u00b7 Bedroom 2",
+      "flat": "Flat 102 \u00b7 Traditional"
+    },
+    {
+      "t": 0.70131,
+      "pos": [
+        1.667,
+        1.46,
+        7.569
+      ],
+      "target": [
+        1.319,
+        1.1,
+        6.319
+      ],
+      "room": "Flat 102 \u00b7 Attached Bath",
+      "flat": "Flat 102 \u00b7 Traditional"
+    },
+    {
+      "t": 0.70824,
+      "pos": [
+        1.181,
+        1.44,
+        6.458
+      ],
+      "target": [
+        1.042,
+        1.04,
+        5.81
+      ],
+      "room": "Flat 102 \u00b7 Attached Bath",
+      "flat": "Flat 102 \u00b7 Traditional"
+    },
+    {
+      "t": 0.72209,
+      "pos": [
+        1.667,
+        1.46,
+        7.523
+      ],
+      "target": [
+        3.171,
+        1.22,
+        7.523
+      ],
+      "room": "Flat 102 \u00b7 Returning",
+      "flat": "Flat 102 \u00b7 Traditional"
+    },
+    {
+      "t": 0.72825,
+      "pos": [
+        3.171,
+        1.48,
+        6.944
+      ],
+      "target": [
+        3.171,
+        1.22,
+        3.125
+      ],
+      "room": "Flat 102 \u00b7 Returning",
+      "flat": "Flat 102 \u00b7 Traditional"
+    },
+    {
+      "t": 0.73595,
+      "pos": [
+        3.171,
+        1.48,
+        3.079
+      ],
+      "target": [
+        3.056,
+        1.22,
+        0.81
+      ],
+      "room": "Flat 102 \u00b7 Returning",
+      "flat": "Flat 102 \u00b7 Traditional"
+    },
+    {
+      "t": 0.74288,
+      "pos": [
+        2.523,
+        1.5,
+        0.625
+      ],
+      "target": [
+        0.625,
+        1.35,
+        0.463
+      ],
+      "room": "Flat 102 \u00b7 Exit",
+      "flat": "Flat 102 \u00b7 Traditional"
+    },
+    {
+      "t": 0.74904,
+      "pos": [
+        0.0,
+        1.52,
+        0.463
+      ],
+      "target": [
+        -2.245,
+        1.35,
+        0.463
+      ],
+      "room": "Crossing Lobby to Flat 103",
+      "flat": "Modern Residence"
+    },
+    {
+      "t": 0.75751,
+      "pos": [
+        -0.671,
+        1.5,
+        0.463
+      ],
+      "target": [
+        -2.593,
+        1.3,
+        1.042
+      ],
+      "room": "Flat 103 \u00b7 Entrance",
+      "flat": "Flat 103 \u00b7 Modern"
+    },
+    {
+      "t": 0.76443,
+      "pos": [
+        -2.292,
+        1.5,
+        0.625
+      ],
+      "target": [
+        -5.37,
+        1.2,
+        2.153
+      ],
+      "room": "Flat 103 \u00b7 Living Room",
+      "flat": "Flat 103 \u00b7 Modern"
+    },
+    {
+      "t": 0.77521,
+      "pos": [
+        -3.125,
+        1.5,
+        0.995
+      ],
+      "target": [
+        -6.528,
+        1.18,
+        1.782
+      ],
+      "room": "Flat 103 \u00b7 Living Room",
+      "flat": "Flat 103 \u00b7 Modern"
+    },
+    {
+      "t": 0.78753,
+      "pos": [
+        -4.792,
+        1.5,
+        0.856
+      ],
+      "target": [
+        -2.755,
+        1.15,
+        1.134
+      ],
+      "room": "Flat 103 \u00b7 Living Room",
+      "flat": "Flat 103 \u00b7 Modern"
+    },
+    {
+      "t": 0.79908,
+      "pos": [
+        -3.125,
+        1.48,
+        1.62
+      ],
+      "target": [
+        -4.792,
+        1.2,
+        0.347
+      ],
+      "room": "Flat 103 \u00b7 Living Room",
+      "flat": "Flat 103 \u00b7 Modern"
+    },
+    {
+      "t": 0.80908,
+      "pos": [
+        -3.171,
+        1.48,
+        3.079
+      ],
+      "target": [
+        -3.171,
+        1.22,
+        4.63
+      ],
+      "room": "Flat 103 \u00b7 Inner Passage",
+      "flat": "Flat 103 \u00b7 Modern"
+    },
+    {
+      "t": 0.81601,
+      "pos": [
+        -3.171,
+        1.46,
+        4.329
+      ],
+      "target": [
+        -6.458,
+        1.12,
+        4.282
+      ],
+      "room": "Flat 103 \u00b7 Kitchen",
+      "flat": "Flat 103 \u00b7 Modern"
+    },
+    {
+      "t": 0.82294,
+      "pos": [
+        -4.051,
+        1.46,
+        4.097
+      ],
+      "target": [
+        -6.782,
+        1.1,
+        4.375
+      ],
+      "room": "Flat 103 \u00b7 Kitchen",
+      "flat": "Flat 103 \u00b7 Modern"
+    },
+    {
+      "t": 0.83757,
+      "pos": [
+        -5.856,
+        1.46,
+        4.097
+      ],
+      "target": [
+        -4.653,
+        1.1,
+        4.699
+      ],
+      "room": "Flat 103 \u00b7 Dining",
+      "flat": "Flat 103 \u00b7 Modern"
+    },
+    {
+      "t": 0.84834,
+      "pos": [
+        -5.949,
+        1.46,
+        5.255
+      ],
+      "target": [
+        -4.282,
+        1.18,
+        5.671
+      ],
+      "room": "Flat 103 \u00b7 Kitchen",
+      "flat": "Flat 103 \u00b7 Modern"
+    },
+    {
+      "t": 0.8545,
+      "pos": [
+        -4.282,
+        1.46,
+        5.394
+      ],
+      "target": [
+        -4.375,
+        1.22,
+        7.014
+      ],
+      "room": "Flat 103 \u00b7 Bedroom 1",
+      "flat": "Flat 103 \u00b7 Modern"
+    },
+    {
+      "t": 0.86143,
+      "pos": [
+        -4.329,
+        1.46,
+        6.551
+      ],
+      "target": [
+        -6.065,
+        1.12,
+        8.264
+      ],
+      "room": "Flat 103 \u00b7 Bedroom 1",
+      "flat": "Flat 103 \u00b7 Modern"
+    },
+    {
+      "t": 0.87529,
+      "pos": [
+        -4.444,
+        1.46,
+        8.032
+      ],
+      "target": [
+        -6.134,
+        1.1,
+        8.403
+      ],
+      "room": "Flat 103 \u00b7 Bedroom 1",
+      "flat": "Flat 103 \u00b7 Modern"
+    },
+    {
+      "t": 0.88607,
+      "pos": [
+        -4.282,
+        1.46,
+        5.347
+      ],
+      "target": [
+        -5.903,
+        1.2,
+        5.162
+      ],
+      "room": "Flat 103 \u00b7 Returning",
+      "flat": "Flat 103 \u00b7 Modern"
+    },
+    {
+      "t": 0.89222,
+      "pos": [
+        -5.949,
+        1.46,
+        5.208
+      ],
+      "target": [
+        -5.903,
+        1.2,
+        4.097
+      ],
+      "room": "Flat 103 \u00b7 Returning",
+      "flat": "Flat 103 \u00b7 Modern"
+    },
+    {
+      "t": 0.89761,
+      "pos": [
+        -5.856,
+        1.46,
+        4.097
+      ],
+      "target": [
+        -3.773,
+        1.2,
+        4.398
+      ],
+      "room": "Flat 103 \u00b7 Returning",
+      "flat": "Flat 103 \u00b7 Modern"
+    },
+    {
+      "t": 0.90377,
+      "pos": [
+        -3.171,
+        1.46,
+        4.421
+      ],
+      "target": [
+        -1.782,
+        1.18,
+        4.282
+      ],
+      "room": "Flat 103 \u00b7 Common Bath",
+      "flat": "Flat 103 \u00b7 Modern"
+    },
+    {
+      "t": 0.9107,
+      "pos": [
+        -1.69,
+        1.44,
+        4.884
+      ],
+      "target": [
+        -1.505,
+        1.04,
+        3.542
+      ],
+      "room": "Flat 103 \u00b7 Common Bath",
+      "flat": "Flat 103 \u00b7 Modern"
+    },
+    {
+      "t": 0.92456,
+      "pos": [
+        -3.171,
+        1.46,
+        4.884
+      ],
+      "target": [
+        -3.171,
+        1.2,
+        6.551
+      ],
+      "room": "Flat 103 \u00b7 Inner Passage",
+      "flat": "Flat 103 \u00b7 Modern"
+    },
+    {
+      "t": 0.93072,
+      "pos": [
+        -3.171,
+        1.46,
+        6.782
+      ],
+      "target": [
+        -2.431,
+        1.2,
+        8.032
+      ],
+      "room": "Flat 103 \u00b7 Bedroom 2",
+      "flat": "Flat 103 \u00b7 Modern"
+    },
+    {
+      "t": 0.93764,
+      "pos": [
+        -2.708,
+        1.46,
+        7.986
+      ],
+      "target": [
+        -1.088,
+        1.12,
+        8.727
+      ],
+      "room": "Flat 103 \u00b7 Bedroom 2",
+      "flat": "Flat 103 \u00b7 Modern"
+    },
+    {
+      "t": 0.95227,
+      "pos": [
+        -1.667,
+        1.46,
+        7.569
+      ],
+      "target": [
+        -1.319,
+        1.1,
+        6.319
+      ],
+      "room": "Flat 103 \u00b7 Attached Bath",
+      "flat": "Flat 103 \u00b7 Modern"
+    },
+    {
+      "t": 0.9592,
+      "pos": [
+        -1.181,
+        1.44,
+        6.458
+      ],
+      "target": [
+        -1.042,
+        1.04,
+        5.81
+      ],
+      "room": "Flat 103 \u00b7 Attached Bath",
+      "flat": "Flat 103 \u00b7 Modern"
+    },
+    {
+      "t": 0.97306,
+      "pos": [
+        -1.667,
+        1.46,
+        7.523
+      ],
+      "target": [
+        -3.171,
+        1.22,
+        7.523
+      ],
+      "room": "Flat 103 \u00b7 Returning",
+      "flat": "Flat 103 \u00b7 Modern"
+    },
+    {
+      "t": 0.97921,
+      "pos": [
+        -3.171,
+        1.48,
+        6.944
+      ],
+      "target": [
+        -3.171,
+        1.22,
+        3.125
+      ],
+      "room": "Flat 103 \u00b7 Returning",
+      "flat": "Flat 103 \u00b7 Modern"
+    },
+    {
+      "t": 0.98691,
+      "pos": [
+        -3.171,
+        1.48,
+        3.079
+      ],
+      "target": [
+        -3.056,
+        1.22,
+        0.81
+      ],
+      "room": "Flat 103 \u00b7 Returning",
+      "flat": "Flat 103 \u00b7 Modern"
+    },
+    {
+      "t": 0.99384,
+      "pos": [
+        -2.523,
+        1.5,
+        0.625
+      ],
+      "target": [
+        -0.625,
+        1.35,
+        0.463
+      ],
+      "room": "Flat 103 \u00b7 Exit",
+      "flat": "Flat 103 \u00b7 Modern"
+    },
+    {
+      "t": 1.0,
+      "pos": [
+        0.0,
+        1.54,
+        -0.116
+      ],
+      "target": [
+        0.0,
+        1.4,
+        2.083
+      ],
+      "room": "Tour Complete \u00b7 Arrival Lobby",
+      "flat": "Gopipura \u00b7 Sr. No. 104/32, Malyan"
+    }
+  ],
+  "tourDurationSec": 129.9
+}
