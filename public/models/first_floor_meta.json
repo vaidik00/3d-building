@@ -390,7 +390,7 @@
       "id": "cutaway",
       "group": "core",
       "label": "Floor Plan",
-      "subtitle": "Gopipura \u00b7 Complete 1st Floor Plan",
+      "subtitle": "Complete 1st Floor Plan",
       "pos": [
         0.0,
         38.5,
@@ -2579,7 +2579,7 @@
         2.083
       ],
       "room": "Tour Complete \u00b7 Arrival Lobby",
-      "flat": "Gopipura \u00b7 Sr. No. 104/32, Malyan"
+      "flat": "1st Floor Walkthrough"
     }
   ],
   "tourDurationSec": 129.9

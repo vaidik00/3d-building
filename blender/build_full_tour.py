@@ -288,7 +288,7 @@ def main():
             "pos": px_to_t(527, 560, 1.54),
             "target": px_to_t(527, 655, 1.40),
             "room": "Tour Complete · Arrival Lobby",
-            "flat": "Gopipura · Sr. No. 104/32, Malyan",
+            "flat": "1st Floor Walkthrough",
             "dur": 1.8,
         }
     ]
@@ -359,7 +359,7 @@ def main():
         ]
 
     viewpoints = [
-        {"id": "cutaway", "group": "core", "label": "Floor Plan", "subtitle": "Gopipura · Complete 1st Floor Plan", "pos": [0.0, 38.5, 13.5], "target": [0.0, 0.0, 1.3], "cutaway": True, "fov": 38},
+        {"id": "cutaway", "group": "core", "label": "Floor Plan", "subtitle": "Complete 1st Floor Plan", "pos": [0.0, 38.5, 13.5], "target": [0.0, 0.0, 1.3], "cutaway": True, "fov": 38},
         {"id": "lobby",   "group": "core", "label": "Lobby",      "subtitle": "Lift Core, Marble & Oak Slats",      "pos": px_to_t(527, 468, 1.56), "target": px_to_t(527, 655, 1.40), "cutaway": False, "fov": 62},
     ] + vp_n(101, "Scandinavian", east=True) \
       + vp_n(104, "Luxury", east=False) \
