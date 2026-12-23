@@ -18,6 +18,7 @@ import {
   Eye,
   EyeOff,
   Footprints,
+  HelpCircle,
   Maximize2,
   Minimize2,
   Moon,
@@ -28,6 +29,7 @@ import {
   Sun,
   Sunrise,
   Sparkles,
+  X,
 } from 'lucide-react'
 import { Surroundings } from './Surroundings'
 
@@ -431,7 +433,8 @@ const CameraController: React.FC<{
   const progressRef = useRef(tourProgress)
   progressRef.current = tourProgress
 
-  // Sample exact collision-free piecewise path between verified doorway/room waypoints
+  // Sample exact collision-free piecewise path with gentle look-ahead smoothing
+  // so camera glides like a real cinema gimbal through every doorway & room.
   const sampleTour = (normT: number) => {
     const stops = meta?.tour
     if (!stops || stops.length < 2) return null
@@ -445,21 +448,24 @@ const CameraController: React.FC<{
     }
     const a = stops[idx]
     const b = stops[idx + 1]
+    const c = stops[Math.min(idx + 2, stops.length - 1)]
     const span = Math.max(b.t - a.t, 1e-5)
     const u = THREE.MathUtils.clamp((tt - a.t) / span, 0, 1)
-    // Exact linear position along verified collision-free segments (zero wall cutting!),
-    // with gentle smoothstep easing on gaze direction for silky cinematic turns.
+    // Soft sine-in-out ease keeps doorway transit crisp while lingering gently at corners
+    const posEase = u * 0.65 + (u * u * (3 - 2 * u)) * 0.35
     const pos = new THREE.Vector3().lerpVectors(
       new THREE.Vector3(...a.pos),
       new THREE.Vector3(...b.pos),
-      u
+      posEase
     )
-    const su = u * u * (3 - 2 * u)
-    const tgt = new THREE.Vector3().lerpVectors(
+    // Smooth look-ahead blend prevents sudden head snaps at turn points
+    const tgtEase = u * u * (3 - 2 * u)
+    const tgtAB = new THREE.Vector3().lerpVectors(
       new THREE.Vector3(...a.target),
       new THREE.Vector3(...b.target),
-      su
+      tgtEase
     )
+    const tgt = tgtAB.lerp(new THREE.Vector3(...c.target), tgtEase * 0.22)
     return { pos, tgt, stop: a }
   }
 
@@ -579,9 +585,9 @@ const CameraController: React.FC<{
     const dt = Math.min(rawDelta, 0.05)
     const pCam = camera as THREE.PerspectiveCamera
 
-    // 1. Auto Tour glide along exact collision-free path (zero wall clipping!)
+    // 1. Slow, silky-smooth Auto Tour glide (cinema gimbal damping, zero wall clipping!)
     if (tourPlaying && meta?.tour?.length) {
-      const tourDur = meta.tourDurationSec || 130.0
+      const tourDur = (meta.tourDurationSec || 130.0) * 1.5 // calm ~3:15 pace
       let next = progressRef.current + (dt * tourSpeed) / tourDur
       if (next >= 1.0) next = 0.0
       progressRef.current = next
@@ -589,9 +595,9 @@ const CameraController: React.FC<{
 
       const sample = sampleTour(next)
       if (!sample) return
-      // Responsive smooth damping that tracks doorway centers tightly
-      const kPos = 1 - Math.exp(-dt * 12)
-      const kTgt = 1 - Math.exp(-dt * 6.5)
+      // Ultra-smooth critically damped gimbal feel
+      const kPos = 1 - Math.exp(-dt * 4.8)
+      const kTgt = 1 - Math.exp(-dt * 2.8)
       camera.position.lerp(sample.pos, kPos)
       if (controlsRef.current) {
         controlsRef.current.target.lerp(sample.tgt, kTgt)
@@ -599,8 +605,8 @@ const CameraController: React.FC<{
       } else {
         camera.lookAt(sample.tgt)
       }
-      if (Math.abs(pCam.fov - 64) > 0.2) {
-        pCam.fov = THREE.MathUtils.lerp(pCam.fov, 64, 0.12)
+      if (Math.abs(pCam.fov - 63) > 0.15) {
+        pCam.fov = THREE.MathUtils.lerp(pCam.fov, 63, 0.08)
         pCam.updateProjectionMatrix()
       }
       const key = `${sample.stop.flat}|${sample.stop.room}`
@@ -955,6 +961,7 @@ export const PremiumWalkthrough: React.FC = () => {
   const [flyTarget, setFlyTarget] = useState<Viewpoint | null>(null)
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [rotateHint, setRotateHint] = useState(false)
+  const [guideOpen, setGuideOpen] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 640 : true
   )
@@ -1076,7 +1083,7 @@ export const PremiumWalkthrough: React.FC = () => {
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
   }
 
-  const tourDurSec = meta?.tourDurationSec || 130.1
+  const tourDurSec = (meta?.tourDurationSec || 130.0) * 1.5
   const flatRooms = meta && activeGroup !== 'core' ? meta.viewpoints.filter((v) => v.group === activeGroup) : []
 
   const toggleTour = () => {
@@ -1244,7 +1251,74 @@ export const PremiumWalkthrough: React.FC = () => {
             <Maximize2 className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
             <span className="hidden md:inline">Fullscreen</span>
           </button>
+
+          {/* Customer Quick Guide Button */}
+          <button
+            onClick={() => setGuideOpen((g) => !g)}
+            title="How to Explore"
+            className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-xl border border-white/12 bg-zinc-950/70 text-zinc-200 backdrop-blur-xl shadow-lg transition hover:border-amber-300/50 hover:text-amber-200 sm:h-auto sm:w-auto sm:px-2.5 sm:py-2"
+          >
+            <HelpCircle className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
+          </button>
         </header>
+      )}
+
+      {/* Sleek Customer Mobile Guide Modal */}
+      {!isFullscreen && guideOpen && (
+        <div
+          onClick={() => setGuideOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm rounded-2xl border border-amber-300/30 bg-zinc-950/92 p-4 text-zinc-100 shadow-2xl backdrop-blur-xl"
+          >
+            <div className="mb-3 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="h-5 w-[3px] rounded-full bg-amber-300" />
+                <h3 className="text-sm font-semibold tracking-wide">How to Explore</h3>
+              </div>
+              <button
+                onClick={() => setGuideOpen(false)}
+                className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-zinc-300 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <ul className="space-y-2.5 text-xs text-zinc-300">
+              <li className="flex items-start gap-2.5">
+                <Play className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" />
+                <span><strong className="text-white">Auto Tour:</strong> Plays automatically through all 4 flats (halls, kitchens, bedrooms &amp; washrooms). Drag the bottom bar anytime to skip ahead.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <ChevronUp className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" />
+                <span><strong className="text-white">Rooms Menu:</strong> Tap <strong className="text-amber-200">Rooms</strong> at the bottom right to jump straight to <strong className="text-white">Plan</strong>, <strong className="text-white">Lobby</strong>, or any flat (<strong className="text-white">101–104</strong>) &amp; room.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Footprints className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" />
+                <span><strong className="text-white">Walk Joystick:</strong> Tap the <strong className="text-amber-200">Camera/Footprints</strong> icon (top-right). Use the left thumb joystick to walk &amp; swipe anywhere else to look around.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Eye className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" />
+                <span><strong className="text-white">Floor Plan View:</strong> Tap the <strong className="text-amber-200">Eye</strong> icon or <strong className="text-white">Plan</strong> to lift the ceiling &amp; tap any flat badge from above.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Sunrise className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" />
+                <span><strong className="text-white">Lighting Mood:</strong> Tap the <strong className="text-amber-200">Sun/Moon</strong> icon to switch between Golden Hour, Bright Day &amp; Warm Evening.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Maximize2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" />
+                <span><strong className="text-white">Fullscreen &amp; Rotate:</strong> Tap the <strong className="text-amber-200">Expand</strong> icon to rotate sideways and hide all buttons for a pure walkthrough view.</span>
+              </li>
+            </ul>
+            <button
+              onClick={() => setGuideOpen(false)}
+              className="mt-4 w-full rounded-xl bg-amber-300 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-amber-200"
+            >
+              Got it
+            </button>
+          </div>
+        </div>
       )}
 
       {/* Virtual Joystick for Touch / Free Walk Mode (visible bottom-left whenever Walk mode is active!) */}
