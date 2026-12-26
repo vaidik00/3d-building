@@ -1315,64 +1315,161 @@ def build_tray_ceiling(name, x1, y1, x2, y2, col_name="Ceiling", cove_mat=None, 
 # DETAILED FURNITURE & DECOR HELPERS
 # -----------------------------------------------------------------------------
 def build_plant(name, cx, cy, z0, scale=1.0, col_name="Architecture"):
-    pot_r = 0.14 * scale
-    pot_h = 0.30 * scale
-    add_cyl(f"{name}_pot", cx, cy, z0 + pot_h / 2, pot_r, pot_h, MATS["Pot_Ceramic"], col_name, verts=18, bevel=0.01)
-    add_cyl(f"{name}_soil", cx, cy, z0 + pot_h - 0.02, pot_r * 0.88, 0.03, MATS["Soil"], col_name, verts=16)
-    # Multi-layered curved organic leaves
-    for li in range(9):
-        ang = li * (2.0 * math.pi / 9.0) + (li % 2) * 0.18
-        elev = 0.42 + (li % 3) * 0.24
-        llen = (0.34 + (li % 2) * 0.10) * scale
-        lx = cx + math.cos(ang) * llen * 0.48
-        ly = cy + math.sin(ang) * llen * 0.48
-        lz = z0 + pot_h + elev * 0.34 * scale
-        leaf_m = MATS["Leaf_Light"] if li % 2 == 0 else MATS["Leaf_Dark"]
-        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.11 * scale, segments=10, ring_count=8, location=(lx, ly, lz))
-        lf = bpy.context.active_object
-        lf.name = f"{name}_lf{li}"
-        lf.scale = (1.65, 0.65, 0.18)
-        lf.rotation_euler = (0.0, -elev * 0.55, ang)
-        lf.data.materials.append(leaf_m)
-        for p in lf.data.polygons:
+    """Sculpted tapered ceramic planter with stems and lush layered tropical foliage."""
+    pot_h = 0.32 * scale
+    # Tapered ceramic planter body (narrow base -> wider rim) + lip collar
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=22, radius1=0.115 * scale, radius2=0.158 * scale, depth=pot_h)
+    mesh_p = bpy.data.meshes.new(f"{name}_pot")
+    bm.to_mesh(mesh_p)
+    bm.free()
+    for p in mesh_p.polygons:
+        p.use_smooth = True
+    pot = bpy.data.objects.new(f"{name}_pot", mesh_p)
+    pot.location = (cx, cy, z0 + pot_h / 2)
+    pot.data.materials.append(MATS["Pot_Ceramic"])
+    COLS[col_name].objects.link(pot)
+
+    add_cyl(f"{name}_rim", cx, cy, z0 + pot_h - 0.014 * scale, 0.165 * scale, 0.028 * scale, MATS["Pot_Ceramic"], col_name, verts=22, bevel=0.006)
+    add_cyl(f"{name}_soil", cx, cy, z0 + pot_h - 0.024 * scale, 0.142 * scale, 0.022 * scale, MATS["Soil"], col_name, verts=16)
+
+    # 14 layered arching stems + softly bent botanical leaves (outer low droop + inner upright crown)
+    for li in range(14):
+        ring = 0 if li < 6 else 1
+        ang = (li * (2.0 * math.pi / (6.0 if ring == 0 else 8.0))) + ring * 0.42 + (li % 2) * 0.14
+        stem_h = (0.36 + ring * 0.20 + (li % 3) * 0.06) * scale
+        reach = (0.28 + ring * 0.08 + (li % 2) * 0.06) * scale
+        # Slender curved stem rising from soil
+        sx = cx + math.cos(ang) * reach * 0.34
+        sy = cy + math.sin(ang) * reach * 0.34
+        sz = z0 + pot_h + stem_h * 0.48
+        stem = add_cyl(f"{name}_st{li}", sx, sy, sz, 0.008 * scale, stem_h * 1.05, MATS["Leaf_Dark"], col_name, verts=6)
+        stem.rotation_euler = (0.0, 0.38 if ring == 0 else 0.24, ang)
+
+        # Curved leaf blade at stem tip
+        lx = cx + math.cos(ang) * (reach * 0.85)
+        ly = cy + math.sin(ang) * (reach * 0.85)
+        lz = z0 + pot_h + stem_h * 0.94
+        bm_l = bmesh.new()
+        bmesh.ops.create_grid(bm_l, x_segments=5, y_segments=2, size=0.5)
+        blade_len = (0.30 if ring == 0 else 0.24) * scale
+        blade_w = (0.14 if ring == 0 else 0.12) * scale
+        for v in bm_l.verts:
+            u = v.co.x + 0.5  # 0 (stem) -> 1 (tip)
+            w_t = v.co.y * 2.0  # -1 -> 1 across width
+            taper = math.sin(u * math.pi) ** 0.72
+            v.co.x = (u - 0.18) * blade_len
+            v.co.y = w_t * blade_w * 0.5 * taper
+            # Natural arch droop + subtle midrib V-fold
+            v.co.z = math.sin(u * math.pi * 0.85) * 0.045 * scale - (u * u) * 0.08 * scale + abs(w_t) * 0.014 * scale
+        mesh_l = bpy.data.meshes.new(f"{name}_lf{li}")
+        bm_l.to_mesh(mesh_l)
+        bm_l.free()
+        for p in mesh_l.polygons:
             p.use_smooth = True
-        for c in lf.users_collection:
-            c.objects.unlink(lf)
+        lf = bpy.data.objects.new(f"{name}_lf{li}", mesh_l)
+        lf.location = (lx - math.cos(ang) * blade_len * 0.25, ly - math.sin(ang) * blade_len * 0.25, lz)
+        lf.rotation_euler = (0.0, (-0.18 if ring == 0 else -0.45), ang)
+        lf.data.materials.append(MATS["Leaf_Light"] if (li + ring) % 2 == 0 else MATS["Leaf_Dark"])
         COLS[col_name].objects.link(lf)
 
+def add_plush_cushion(name, cx, cy, cz, sx, sy, sz, mat, col_name="Architecture", bevel=0.045, segs=4, puff=0.018, rot_z=0.0, rot_x=0.0, rot_y=0.0):
+    """Smooth softly puffed upholstered cushion (no sharp boxy edges or WeightedNormal flatness)."""
+    if sx < 0.004 or sy < 0.004 or sz < 0.004:
+        return None
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Diagonal((sx, sy, sz, 1.0)))
+    b = min(bevel, sx * 0.34, sy * 0.34, sz * 0.42)
+    bmesh.ops.bevel(bm, geom=bm.edges[:], offset=b, segments=segs, affect='EDGES', clamp_overlap=True, profile=0.58)
+    hx = max(sx * 0.5, 1e-4)
+    hy = max(sy * 0.5, 1e-4)
+    hz = max(sz * 0.5, 1e-4)
+    for v in bm.verts:
+        nx = v.co.x / hx
+        ny = v.co.y / hy
+        nz = v.co.z / hz
+        crown = max(0.0, (1.0 - nx * nx) * (1.0 - ny * ny))
+        v.co.z += (1.0 if nz >= 0 else -1.0) * puff * crown
+        belly = max(0.0, 1.0 - nz * nz)
+        v.co.x += nx * puff * 0.32 * belly * (1.0 - ny * ny * 0.35)
+        v.co.y += ny * puff * 0.32 * belly * (1.0 - nx * nx * 0.35)
+    mesh = bpy.data.meshes.new(name)
+    bm.to_mesh(mesh)
+    bm.free()
+    for p in mesh.polygons:
+        p.use_smooth = True
+    obj = bpy.data.objects.new(name, mesh)
+    obj.location = (cx, cy, cz)
+    obj.rotation_euler = (rot_x, rot_y, rot_z)
+    obj.data.materials.append(mat)
+    COLS[col_name].objects.link(obj)
+    return obj
+
+def add_plush_pillow(name, cx, cy, cz, sx, sy, sz, mat, col_name="Architecture", rot_x=0.0, rot_y=0.0, rot_z=0.0):
+    """Soft rectangular hotel-style pillow with plush crown and clean rounded seams."""
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0)
+    bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=4, use_grid_fill=True)
+    for v in bm.verts:
+        x, y, z = v.co.x * 2.0, v.co.y * 2.0, v.co.z * 2.0
+        # Gentle pillow puff without sharp tombstone corners
+        dome = math.sqrt(max(0.0, 1.0 - x * x * 0.45)) * math.sqrt(max(0.0, 1.0 - z * z * 0.45))
+        pinch = 0.28 + 0.72 * dome
+        v.co.x = v.co.x * sx
+        v.co.z = v.co.z * sz
+        v.co.y = v.co.y * sy * pinch
+    mesh = bpy.data.meshes.new(name)
+    bm.to_mesh(mesh)
+    bm.free()
+    for p in mesh.polygons:
+        p.use_smooth = True
+    obj = bpy.data.objects.new(name, mesh)
+    obj.location = (cx, cy, cz)
+    obj.rotation_euler = (rot_x, rot_y, rot_z)
+    obj.data.materials.append(mat)
+    COLS[col_name].objects.link(obj)
+    return obj
+
 def build_sofa(name, x1, y1, x2, y2, back_side, wood_m, fabric_m, accent_m, col_name):
-    """Plush beveled 3-seater sofa with backrest, armrests, seat cushions & throw pillows."""
+    """Sculpted plush 3-seater sofa with rounded cushions, angled backrests & pinched throw pillows."""
     bx1, bx2 = px_to_x(x1), px_to_x(x2)
     by1, by2 = py_to_y(y1), py_to_y(y2)
     cx, cy = (bx1 + bx2) / 2, (by1 + by2) / 2
     sx, sy = abs(bx2 - bx1), abs(by2 - by1)
     z0 = FLOOR_TOP
-    # slim legs + wooden plinth
-    for lx in (cx - sx / 2 + 0.08, cx + sx / 2 - 0.08):
-        for ly in (cy - sy / 2 + 0.08, cy + sy / 2 - 0.08):
-            add_cyl(f"{name}_leg_{lx:.2f}_{ly:.2f}", lx, ly, z0 + 0.05, 0.022, 0.10, wood_m, col_name, verts=10)
-    add_box(f"{name}_base", cx, cy, z0 + 0.17, sx, sy, 0.14, wood_m, col_name, bevel=0.012)
-    # seat cushions (3 plush divisions)
-    cw = (sx - 0.24) / 3.0
+    for lx in (cx - sx / 2 + 0.09, cx + sx / 2 - 0.09):
+        for ly in (cy - sy / 2 + 0.09, cy + sy / 2 - 0.09):
+            add_cyl(f"{name}_leg_{lx:.2f}_{ly:.2f}", lx, ly, z0 + 0.055, 0.022, 0.11, wood_m, col_name, verts=12)
+    add_box(f"{name}_base", cx, cy, z0 + 0.175, sx - 0.02, sy - 0.02, 0.13, wood_m, col_name, bevel=0.016, segs=3)
+    inner_w = sx - 0.28
+    cw = inner_w / 3.0
     for i in range(3):
-        ccx = cx - (sx - 0.24) / 2 + cw * (i + 0.5)
-        add_box(f"{name}_seat{i}", ccx, cy, z0 + 0.34, cw - 0.015, sy - 0.08, 0.19, fabric_m, col_name, bevel=0.032)
-    # armrests
+        ccx = cx - inner_w / 2 + cw * (i + 0.5)
+        add_plush_cushion(f"{name}_seat{i}", ccx, cy - (0.015 if back_side > 0 else -0.015), z0 + 0.34, cw - 0.008, sy - 0.06, 0.19, fabric_m, col_name, bevel=0.052, segs=4, puff=0.024)
     for side in (-1, 1):
-        add_box(f"{name}_arm{side}", cx + side * (sx / 2 - 0.075), cy, z0 + 0.44, 0.15, sy, 0.38, fabric_m, col_name, bevel=0.028)
-    # backrest + plush back cushions + tilted accent throw pillows
-    back_y = (cy + sy / 2 - 0.085) if back_side > 0 else (cy - sy / 2 + 0.085)
-    add_box(f"{name}_back", cx, back_y, z0 + 0.54, sx - 0.14, 0.15, 0.50, fabric_m, col_name, bevel=0.028)
+        add_plush_cushion(f"{name}_arm{side}", cx + side * (sx / 2 - 0.08), cy, z0 + 0.45, 0.16, sy - 0.02, 0.39, fabric_m, col_name, bevel=0.048, segs=4, puff=0.014)
+    back_y = (cy + sy / 2 - 0.08) if back_side > 0 else (cy - sy / 2 + 0.08)
+    add_plush_cushion(f"{name}_back", cx, back_y, z0 + 0.55, sx - 0.14, 0.15, 0.50, fabric_m, col_name, bevel=0.048, segs=4, puff=0.014)
+    lean_x = -0.14 if back_side > 0 else 0.14
     for i in range(3):
-        ccx = cx - (sx - 0.24) / 2 + cw * (i + 0.5)
-        bc_y = back_y - (0.095 if back_side > 0 else -0.095)
-        add_box(f"{name}_bcush{i}", ccx, bc_y, z0 + 0.59, cw - 0.03, 0.12, 0.34, fabric_m, col_name, bevel=0.038)
-    # angled accent throw pillows leaning gently against back cushions
-    pil_y = back_y - (0.19 if back_side > 0 else -0.19)
-    for i, off_f in enumerate([-0.33, 0.33]):
-        p = add_box(f"{name}_pil{i}", cx + sx * off_f, pil_y, z0 + 0.55, 0.32, 0.095, 0.28, accent_m, col_name, bevel=0.032, rot_z=(0.24 if i == 0 else -0.24))
-        if p:
-            p.rotation_euler.x = -0.20 if back_side > 0 else 0.20
+        ccx = cx - inner_w / 2 + cw * (i + 0.5)
+        bc_y = back_y - (0.105 if back_side > 0 else -0.105)
+        add_plush_cushion(f"{name}_bcush{i}", ccx, bc_y, z0 + 0.61, cw - 0.018, 0.135, 0.38, fabric_m, col_name, bevel=0.055, segs=4, puff=0.026, rot_x=lean_x)
+    pil_y = back_y - (0.205 if back_side > 0 else -0.205)
+    for i, off_f in enumerate([-0.34, 0.34]):
+        add_plush_pillow(
+            f"{name}_pil{i}",
+            cx + sx * off_f,
+            pil_y,
+            z0 + 0.57,
+            0.35,
+            0.13,
+            0.33,
+            accent_m,
+            col_name,
+            rot_x=(-0.22 if back_side > 0 else 0.22),
+            rot_z=(0.28 if i == 0 else -0.28),
+        )
 
 def build_coffee_table(name, x1, y1, x2, y2, top_m, base_m, col_name, style="wood"):
     bx1, bx2 = px_to_x(x1), px_to_x(x2)
@@ -1426,30 +1523,39 @@ def build_bed(name, x1, y1, x2, y2, head_side, wood_m, fabric_m, accent_m, is_lu
     z0 = FLOOR_TOP
     # Bed frame
     add_box(f"{name}_frm", cx, cy, z0 + 0.16, sx, sy, 0.24, wood_m, col_name, bevel=0.012)
-    # Mattress
-    add_box(f"{name}_mat", cx, cy, z0 + 0.38, sx - 0.08, sy - 0.08, 0.22, MATS["Mattress_White"], col_name, bevel=0.035)
-    # Duvet folded partway
+    # Mattress (smooth rounded)
+    add_plush_cushion(f"{name}_mat", cx, cy, z0 + 0.38, sx - 0.08, sy - 0.08, 0.22, MATS["Mattress_White"], col_name, bevel=0.048, segs=3, puff=0.012)
+    # Duvet folded partway (soft puffed)
     duv_len = sx * 0.62
     duv_x = cx + (sx * 0.17 if head_side < 0 else -sx * 0.17)
-    add_box(f"{name}_duv", duv_x, cy, z0 + 0.44, duv_len, sy - 0.04, 0.14, fabric_m, col_name, bevel=0.04)
+    add_plush_cushion(f"{name}_duv", duv_x, cy, z0 + 0.44, duv_len, sy - 0.04, 0.15, fabric_m, col_name, bevel=0.055, segs=3, puff=0.022)
     # Accent throw runner at foot
     thr_x = cx + (sx * 0.34 if head_side < 0 else -sx * 0.34)
-    add_box(f"{name}_thr", thr_x, cy, z0 + 0.47, sx * 0.22, sy - 0.02, 0.10, accent_m, col_name, bevel=0.025)
+    add_plush_cushion(f"{name}_thr", thr_x, cy, z0 + 0.47, sx * 0.22, sy - 0.02, 0.10, accent_m, col_name, bevel=0.038, segs=3, puff=0.015)
     # Headboard
     hx = (bx1 - 0.045) if head_side < 0 else (bx2 + 0.045)
     hb_h = 1.38 if is_luxury else 1.08
-    add_box(f"{name}_hb", hx, cy, z0 + hb_h / 2, 0.09, sy + 0.14, hb_h, accent_m if is_luxury else fabric_m, col_name, bevel=0.02)
+    add_plush_cushion(f"{name}_hb", hx, cy, z0 + hb_h / 2, 0.095, sy + 0.14, hb_h, accent_m if is_luxury else fabric_m, col_name, bevel=0.032, segs=3, puff=0.008)
     if is_luxury:
-        # subtle vertical brass trim bars flanking luxury headboard
         for sy_b in (cy - sy / 2 - 0.06, cy + sy / 2 + 0.06):
             add_box(f"{name}_hbr_{sy_b:.2f}", hx + (0.045 if head_side < 0 else -0.045), sy_b, z0 + hb_h / 2, 0.025, 0.025, hb_h, MATS["Brass_Brushed"], col_name)
-    # 2 main pillows + 2 accent pillows cleanly separated in front (no overlap!)
+    # 2 main pillows resting FLAT/softly propped + 2 soft accent pillows in front
     px_p = cx + (-sx * 0.34 if head_side < 0 else sx * 0.34)
     for dy_p in (-sy * 0.23, sy * 0.23):
-        add_box(f"{name}_pil_{dy_p:.2f}", px_p, cy + dy_p, z0 + 0.57, 0.32, 0.50, 0.14, MATS["Mattress_White"], col_name, bevel=0.04)
-        ap = add_box(f"{name}_apil_{dy_p:.2f}", px_p + (0.20 if head_side < 0 else -0.20), cy + dy_p, z0 + 0.58, 0.10, 0.36, 0.20, accent_m, col_name, bevel=0.032)
-        if ap:
-            ap.rotation_euler.y = -0.26 if head_side < 0 else 0.26
+        add_plush_cushion(f"{name}_pil_{dy_p:.2f}", px_p, cy + dy_p, z0 + 0.56, 0.34, 0.50, 0.14, MATS["Mattress_White"], col_name, bevel=0.052, segs=3, puff=0.028, rot_y=(0.14 if head_side < 0 else -0.14))
+        add_plush_pillow(
+            f"{name}_apil_{dy_p:.2f}",
+            px_p + (0.20 if head_side < 0 else -0.20),
+            cy + dy_p,
+            z0 + 0.59,
+            0.36,
+            0.13,
+            0.24,
+            accent_m,
+            col_name,
+            rot_z=(math.pi / 2),
+            rot_y=(-0.22 if head_side < 0 else 0.22),
+        )
     # Flanking nightstands + warm glowing table lamps
     for sgn in (-1, 1):
         ny = cy + sgn * (sy / 2 + 0.24)
@@ -1501,6 +1607,12 @@ def build_kitchen(name, x1, y1, x2, y2, cab_m, counter_m, metal_m, col_name):
     skx = cx + sx * 0.28
     add_box(f"{name}_sink", skx, cy, z0 + 0.888, 0.48, 0.36, 0.02, MATS["Steel_Brushed"], col_name, bevel=0.004)
     add_cyl(f"{name}_fau", skx, back_y + (0.08 if back_y < cy else -0.08), z0 + 1.05, 0.014, 0.32, metal_m, col_name, verts=12)
+    # Styled countertop accents: brushed kettle + 2 matte ceramic canisters
+    kx = cx + sx * 0.03
+    add_cyl(f"{name}_ketB", kx, back_y + (0.14 if back_y < cy else -0.14), z0 + 0.99, 0.068, 0.19, MATS["Metal_Black"], col_name, verts=14, bevel=0.006)
+    add_cyl(f"{name}_ketL", kx, back_y + (0.14 if back_y < cy else -0.14), z0 + 1.095, 0.052, 0.025, metal_m, col_name, verts=14)
+    for j_i, (jx_off, j_h) in enumerate([(-0.42, 0.15), (-0.34, 0.11)]):
+        add_cyl(f"{name}_jar{j_i}", cx + sx * jx_off, back_y + (0.11 if back_y < cy else -0.11), z0 + 0.89 + j_h / 2, 0.038, j_h, MATS["Pot_Ceramic"], col_name, verts=12, bevel=0.004)
 
 def build_dining(name, x1, y1, x2, y2, wood_m, fabric_m, col_name):
     bx1, bx2 = px_to_x(x1), px_to_x(x2)
@@ -1538,6 +1650,10 @@ def build_bathroom_fixtures(name, wc_box, van_box, wood_m, metal_m, col_name):
     obj_m.rotation_euler = (math.pi / 2, 0, 0)
     add_cyl(f"{name}_mgl", vcx, vcy - 0.016, FLOOR_TOP + 1.48, 0.265, 0.012, MATS["LED_Cool"], "Lighting", verts=24)
     bpy.data.objects[f"{name}_mgl"].rotation_euler = (math.pi / 2, 0, 0)
+    # Soap dispenser + folded hand towel on vanity
+    add_cyl(f"{name}_soap", vcx + vsx * 0.32, vcy, FLOOR_TOP + 0.90, 0.028, 0.11, MATS["Ceramic_White"], col_name, verts=10)
+    add_cyl(f"{name}_soapP", vcx + vsx * 0.32, vcy, FLOOR_TOP + 0.97, 0.008, 0.04, metal_m, col_name, verts=8)
+    add_box(f"{name}_towel", vcx - vsx * 0.30, vcy, FLOOR_TOP + 0.88, 0.14, 0.18, 0.045, MATS["Mattress_White"], col_name, bevel=0.012)
 
 def build_framed_art(name, x, y, z, w, h, rot_z, art_mat, frame_mat, col_name):
     add_box(f"{name}_frm", x, y, z, w + 0.06, 0.035, h + 0.06, frame_mat, col_name, bevel=0.004, rot_z=rot_z)

@@ -100,33 +100,34 @@ const BroadTree: React.FC<{
   const leafMid = evening ? '#1f3624' : '#3d6f36'
   const leafSun = evening ? '#253f29' : '#538a45'
 
+  const segs = isMobile ? 10 : 14
   return (
     <group position={[spec.x, baseY, spec.z]} rotation={[0, spec.rot, 0]}>
       <mesh position={[0, trunkH / 2, 0]} castShadow={!isMobile}>
-        <cylinderGeometry args={[0.14 * spec.scale, 0.28 * spec.scale, trunkH, 6]} />
+        <cylinderGeometry args={[0.14 * spec.scale, 0.28 * spec.scale, trunkH, 7]} />
         <meshStandardMaterial color={evening ? '#281e16' : '#5e442f'} roughness={0.94} />
       </mesh>
       <group ref={(el) => registerSway(el, idx)} position={[0, trunkH, 0]}>
-        <mesh position={[0, 0.9 * spec.scale, 0]} castShadow={!isMobile}>
-          <dodecahedronGeometry args={[2.0 * spec.scale, isMobile ? 0 : 1]} />
-          <meshStandardMaterial color={leafDark} roughness={0.88} />
-        </mesh>
-        <mesh position={[1.15 * spec.scale, 0.45 * spec.scale, 0.65 * spec.scale]}>
-          <dodecahedronGeometry args={[1.4 * spec.scale, 0]} />
-          <meshStandardMaterial color={leafMid} roughness={0.86} />
-        </mesh>
-        <mesh position={[-1.05 * spec.scale, 0.52 * spec.scale, -0.62 * spec.scale]}>
-          <dodecahedronGeometry args={[1.5 * spec.scale, 0]} />
+        <mesh position={[0, 0.9 * spec.scale, 0]} scale={[1.08, 0.88, 1.05]} castShadow={!isMobile}>
+          <sphereGeometry args={[1.95 * spec.scale, segs, Math.max(8, segs - 2)]} />
           <meshStandardMaterial color={leafDark} roughness={0.9} />
         </mesh>
-        <mesh position={[0.15 * spec.scale, 1.95 * spec.scale, -0.35 * spec.scale]}>
-          <dodecahedronGeometry args={[1.3 * spec.scale, 0]} />
-          <meshStandardMaterial color={leafSun} roughness={0.84} />
+        <mesh position={[1.15 * spec.scale, 0.45 * spec.scale, 0.65 * spec.scale]} scale={[1.05, 0.86, 1.0]}>
+          <sphereGeometry args={[1.38 * spec.scale, segs - 2, 8]} />
+          <meshStandardMaterial color={leafMid} roughness={0.88} />
+        </mesh>
+        <mesh position={[-1.05 * spec.scale, 0.52 * spec.scale, -0.62 * spec.scale]} scale={[1.0, 0.84, 1.06]}>
+          <sphereGeometry args={[1.48 * spec.scale, segs - 2, 8]} />
+          <meshStandardMaterial color={leafDark} roughness={0.91} />
+        </mesh>
+        <mesh position={[0.15 * spec.scale, 1.95 * spec.scale, -0.35 * spec.scale]} scale={[1.06, 0.82, 0.98]}>
+          <sphereGeometry args={[1.28 * spec.scale, segs - 2, 8]} />
+          <meshStandardMaterial color={leafSun} roughness={0.85} />
         </mesh>
         {!isMobile && (
-          <mesh position={[-0.6 * spec.scale, 1.45 * spec.scale, 0.95 * spec.scale]}>
-            <dodecahedronGeometry args={[1.1 * spec.scale, 0]} />
-            <meshStandardMaterial color={leafSun} roughness={0.85} />
+          <mesh position={[-0.6 * spec.scale, 1.45 * spec.scale, 0.95 * spec.scale]} scale={[1.02, 0.85, 1.04]}>
+            <sphereGeometry args={[1.08 * spec.scale, 10, 8]} />
+            <meshStandardMaterial color={leafSun} roughness={0.86} />
           </mesh>
         )}
       </group>

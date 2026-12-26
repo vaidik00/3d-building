@@ -1,6 +1,7 @@
 import React, { Component, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import {
+  ContactShadows,
   Environment,
   Html,
   Lightformer,
@@ -124,15 +125,15 @@ const MOODS: Record<
     label: 'Golden Hour',
     // Real Dahanu (19.99°N, 72.75°E) late-afternoon Arabian Sea sun from West-Southwest!
     sunPos: [-34, 14, 12],
-    sunColor: '#ffe0b3',
-    sunIntensity: 2.8,
-    hemiSky: '#c7d9ed',
-    hemiGround: '#b59d82',
-    hemiIntensity: 0.76,
-    envIntensity: 0.7,
-    interiorMult: 1.0,
-    emissiveMult: 1.85,
-    exposure: 1.08,
+    sunColor: '#ffdcb0',
+    sunIntensity: 3.1,
+    hemiSky: '#bfd2e8',
+    hemiGround: '#a89074',
+    hemiIntensity: 0.54,
+    envIntensity: 0.85,
+    interiorMult: 0.82,
+    emissiveMult: 1.95,
+    exposure: 0.96,
     bg: '#c8d6e3',
     skyTurbidity: 4.8,
     skyRayleigh: 1.5,
@@ -141,15 +142,15 @@ const MOODS: Record<
   day: {
     label: 'Bright Day',
     sunPos: [6, 38, 12],
-    sunColor: '#fff9ef',
-    sunIntensity: 3.1,
-    hemiSky: '#d9ebff',
-    hemiGround: '#c4b8a8',
-    hemiIntensity: 0.88,
-    envIntensity: 0.82,
-    interiorMult: 0.65,
-    emissiveMult: 1.0,
-    exposure: 1.02,
+    sunColor: '#fff8ec',
+    sunIntensity: 3.3,
+    hemiSky: '#d4e8ff',
+    hemiGround: '#b8aa98',
+    hemiIntensity: 0.66,
+    envIntensity: 0.92,
+    interiorMult: 0.55,
+    emissiveMult: 1.05,
+    exposure: 0.93,
     bg: '#cfe2f5',
     skyTurbidity: 2.4,
     skyRayleigh: 1.0,
@@ -308,6 +309,8 @@ const LuxuryFirstFloorModel: React.FC<{
         const pm = new THREE.MeshPhysicalMaterial({
           name: mname,
           map: rawMat.map,
+          normalMap: rawMat.normalMap,
+          normalScale: new THREE.Vector2(0.22, 0.22),
           color: rawMat.color,
           roughness: mname === 'Floor_104' || mname === 'Counter_104' ? 0.11 : 0.16,
           metalness: 0.0,
@@ -319,6 +322,7 @@ const LuxuryFirstFloorModel: React.FC<{
           pm.map.colorSpace = THREE.SRGBColorSpace
           pm.map.anisotropy = aniso
         }
+        if (pm.normalMap) pm.normalMap.anisotropy = aniso
         replaceMaterialInScene(scene, mname, pm)
       } else if (
         mname.startsWith('Floor_10') ||
@@ -332,6 +336,8 @@ const LuxuryFirstFloorModel: React.FC<{
         const pm = new THREE.MeshPhysicalMaterial({
           name: mname,
           map: rawMat.map,
+          normalMap: rawMat.normalMap,
+          normalScale: new THREE.Vector2(isTile ? 0.28 : 0.30, isTile ? 0.28 : 0.30),
           color: rawMat.color,
           roughness: rawMat.roughness,
           metalness: mname === 'Cab_103' ? 0.18 : 0.0,
@@ -343,6 +349,7 @@ const LuxuryFirstFloorModel: React.FC<{
           pm.map.colorSpace = THREE.SRGBColorSpace
           pm.map.anisotropy = aniso
         }
+        if (pm.normalMap) pm.normalMap.anisotropy = aniso
         replaceMaterialInScene(scene, mname, pm)
       } else if (mname === 'Glass_Window' || mname === 'Glass_Railing' || mname === 'Glass_Shower') {
         const op = mname === 'Glass_Window' ? 0.14 : mname === 'Glass_Railing' ? 0.22 : 0.18
@@ -366,24 +373,50 @@ const LuxuryFirstFloorModel: React.FC<{
         rawMat.side = THREE.DoubleSide
         rawMat.roughness = 0.85
         rawMat.envMapIntensity = 0.4
-      } else if (mname === 'Fab_104' || mname === 'Drp_104' || mname === 'Acc_104') {
+      } else if (mname.startsWith('Fab_') || mname.startsWith('Drp_') || mname.startsWith('Acc_')) {
+        const isLuxFab = mname.endsWith('_104')
+        const sheenTint =
+          mname.endsWith('_104') ? '#b6dbe2' : mname.endsWith('_101') ? '#dce7e2' : mname.endsWith('_102') ? '#e8c499' : '#c4ccd6'
         const pm = new THREE.MeshPhysicalMaterial({
           name: mname,
           map: rawMat.map,
+          normalMap: rawMat.normalMap,
+          normalScale: new THREE.Vector2(isLuxFab ? 0.18 : 0.22, isLuxFab ? 0.18 : 0.22),
           color: rawMat.color,
-          roughness: 0.72,
+          roughness: isLuxFab ? 0.68 : 0.84,
           metalness: 0.0,
-          sheen: 0.75,
-          sheenRoughness: 0.45,
-          sheenColor: new THREE.Color('#c8e1e6'),
-          envMapIntensity: 0.55,
+          sheen: isLuxFab ? 0.85 : 0.52,
+          sheenRoughness: isLuxFab ? 0.42 : 0.65,
+          sheenColor: new THREE.Color(sheenTint),
+          envMapIntensity: isLuxFab ? 0.62 : 0.42,
           side: mname.startsWith('Drp_') ? THREE.DoubleSide : THREE.FrontSide,
         })
-        if (pm.map) pm.map.colorSpace = THREE.SRGBColorSpace
+        if (pm.map) {
+          pm.map.colorSpace = THREE.SRGBColorSpace
+          pm.map.anisotropy = aniso
+        }
+        if (pm.normalMap) pm.normalMap.anisotropy = aniso
         replaceMaterialInScene(scene, mname, pm)
-      } else if (mname.startsWith('Drp_')) {
-        rawMat.side = THREE.DoubleSide
-        rawMat.envMapIntensity = 0.45
+      } else if (mname.startsWith('Rug_')) {
+        if (rawMat.map) {
+          rawMat.map.colorSpace = THREE.SRGBColorSpace
+          rawMat.map.anisotropy = aniso
+        }
+        if (rawMat.normalMap) {
+          rawMat.normalMap.anisotropy = aniso
+          rawMat.normalScale.set(0.6, 0.6)
+        }
+        rawMat.roughness = 0.96
+        rawMat.envMapIntensity = 0.25
+        rawMat.needsUpdate = true
+      } else if (mname.startsWith('Art_')) {
+        if (rawMat.map) {
+          rawMat.map.colorSpace = THREE.SRGBColorSpace
+          rawMat.map.anisotropy = aniso
+        }
+        rawMat.roughness = 0.42
+        rawMat.envMapIntensity = 0.55
+        rawMat.needsUpdate = true
       } else if (
         mname === 'Brass_Brushed' ||
         mname === 'Steel_Brushed' ||
@@ -968,6 +1001,20 @@ const LightingRig: React.FC<{
         />
       ))}
 
+      {/* Baked-once soft ambient contact shadows grounding sofas, tables & beds (0 per-frame FPS cost!) */}
+      {viewScope !== 'building' && (
+        <ContactShadows
+          position={[0, 0.176 + yOffset, 0]}
+          opacity={mood === 'evening' ? 0.55 : 0.38}
+          scale={22}
+          blur={1.8}
+          far={2.6}
+          resolution={isMobile ? 256 : 512}
+          frames={1}
+          color="#1e1812"
+        />
+      )}
+
       {/* Lush trees, palms, shrubs, garden lawn & compound anchoring the 1st floor */}
       <Surroundings mood={mood} isMobile={isMobile} />
     </>
@@ -987,8 +1034,8 @@ const CameraFillLight: React.FC<{ mood: LightingMood }> = ({ mood }) => {
     <pointLight
       ref={ref}
       color="#fff0dc"
-      intensity={mood === 'evening' ? 3.2 : 1.75}
-      distance={6.5}
+      intensity={mood === 'evening' ? 1.85 : 0.65}
+      distance={6.2}
       decay={2}
     />
   )
