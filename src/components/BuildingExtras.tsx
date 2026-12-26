@@ -32,7 +32,7 @@ const PARAPETS_WEST: Array<[number, number, number, number]> = [
   [217, 1000, 527, 1005],
 ]
 
-export const TerraceRoof: React.FC<{ visible: boolean; evening: boolean }> = ({ visible, evening }) => {
+export const TerraceRoof: React.FC<{ visible: boolean; evening: boolean }> = React.memo(({ visible, evening }) => {
   if (!visible) return null
   const slabCol = evening ? '#3d3b37' : '#d8d2c6'
   const wallCol = evening ? '#403c35' : '#ece6da'
@@ -96,7 +96,7 @@ export const TerraceRoof: React.FC<{ visible: boolean; evening: boolean }> = ({ 
       </mesh>
     </group>
   )
-}
+})
 
 /**
  * Subtle floor highlight volume used in full Building View.
@@ -109,7 +109,7 @@ export const FloorHitVolume: React.FC<{
   hovered: boolean
   onHover: (f: 1 | 2 | 3 | null) => void
   onSelect: (f: 1 | 2 | 3) => void
-}> = ({ floor, hovered, onHover, onSelect }) => {
+}> = React.memo(({ floor, hovered, onHover, onSelect }) => {
   const y = (floor - 1) * 3.0 + 1.5
   return (
     <mesh
@@ -149,4 +149,4 @@ export const FloorHitVolume: React.FC<{
       />
     </mesh>
   )
-}
+})

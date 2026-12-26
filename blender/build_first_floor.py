@@ -742,7 +742,7 @@ OPENINGS_WEST = [
     ('W1', 225, 497), ('W1', 225, 635), ('W6', 225, 762), ('W2', 217, 912),
     ('W2', 295, 1005), ('W2', 445, 1005),
     ('D1', 280, 295), ('D1', 323, 295), ('D2', 385, 295), ('D2', 304, 400),
-    ('D1', 463, 540), ('D1', 463, 585), ('D1', 343, 813), ('D1', 388, 865),
+    ('D1', 463, 540), ('D1', 463, 585), ('D1', 364, 835), ('D1', 388, 865),
     ('D2', 416, 775), ('D2', 455, 865),
     ('W5', 410, 392), ('W5', 437, 358), ('W5', 490, 765), ('W5', 510, 800),
     ('O', 364, 757),
@@ -793,7 +793,7 @@ def build_window_assembly(name, cx, cy, z0, z1, width, thick, horiz, wtype, side
         if wtype in ('W1', 'W6'):
             add_box(f"{name}_hdl", cx + 0.04, cy + 0.08, z0 + 1.05, 0.025, 0.02, 0.22, MATS["Steel_Brushed"], "Openings")
 
-def build_door_assembly(name, px_mid, py_mid, width, height, thick, horiz, open_angle=0.95, is_main=False, open_dir=1.0):
+def build_door_assembly(name, px_mid, py_mid, width, height, thick, horiz, open_angle=1.15, is_main=False, hinge_at_max=False, swing_sign=1.0):
     cx, cy = px_to_x(px_mid), py_to_y(py_mid)
     frame_mat = MATS["Wood_MainDoor"] if is_main else MATS["Door_RichWood"]
     leaf_mat = MATS["Wood_MainDoor"] if is_main else MATS["Door_RichWood"]
@@ -802,48 +802,50 @@ def build_door_assembly(name, px_mid, py_mid, width, height, thick, horiz, open_
     fd = thick + 0.04
     z0 = WALL_BASE
     z1 = WALL_BASE + height
+    leaf_w = width - ft * 2
+    leaf_h = z1 - ft - FLOOR_TOP
+    sgn_len = -1.0 if hinge_at_max else 1.0
 
     # Architrave / frame
     if horiz:
         add_box(f"{name}_ft", cx, cy, z1 - ft / 2, width, fd, ft, frame_mat, "Openings", bevel=0.005)
         add_box(f"{name}_fl", cx - width / 2 + ft / 2, cy, (z0 + z1) / 2, ft, fd, height, frame_mat, "Openings", bevel=0.005)
         add_box(f"{name}_fr", cx + width / 2 - ft / 2, cy, (z0 + z1) / 2, ft, fd, height, frame_mat, "Openings", bevel=0.005)
-        hinge = Vector((cx - width / 2 + ft, cy, FLOOR_TOP))
-        leaf_w = width - ft * 2
-        leaf_h = z1 - ft - FLOOR_TOP
-        # leaf pivoted at hinge
+        hinge = Vector((cx + (width / 2 - ft) if hinge_at_max else cx - (width / 2 - ft), cy, FLOOR_TOP))
+        # Closed leaf extends along (+X if not hinge_at_max else -X).
+        # swing_sign = +1 -> North (+Y), -1 -> South (-Y).
+        rot_z = (-swing_sign if hinge_at_max else swing_sign) * open_angle
         piv = bpy.data.objects.new(f"{name}_piv", None)
         piv.location = hinge
-        piv.rotation_euler = (0.0, 0.0, open_angle * open_dir)
+        piv.rotation_euler = (0.0, 0.0, rot_z)
         COLS["Openings"].objects.link(piv)
-        leaf = add_box(f"{name}_leaf", leaf_w / 2, 0, leaf_h / 2, leaf_w, 0.042, leaf_h, leaf_mat, "Openings", bevel=0.006)
+        leaf = add_box(f"{name}_leaf", sgn_len * leaf_w / 2, 0, leaf_h / 2, leaf_w, 0.042, leaf_h, leaf_mat, "Openings", bevel=0.006)
         leaf.parent = piv
-        # raised decorative trim panels
         for pz in (0.48, 1.38):
-            p = add_box(f"{name}_pan{pz:.1f}", leaf_w / 2, 0, pz, leaf_w - 0.16, 0.052, 0.62, frame_mat, "Openings", bevel=0.005)
+            p = add_box(f"{name}_pan{pz:.1f}", sgn_len * leaf_w / 2, 0, pz, leaf_w - 0.16, 0.052, 0.62, frame_mat, "Openings", bevel=0.005)
             p.parent = piv
-        # handle
         for sy in (-0.042, 0.042):
-            hl = add_box(f"{name}_hdl{sy:.2f}", leaf_w - 0.10, sy, 0.96, 0.12 if not is_main else 0.024, 0.022, 0.024 if not is_main else 0.42, handle_mat, "Openings", bevel=0.004)
+            hl = add_box(f"{name}_hdl{sy:.2f}", sgn_len * (leaf_w - 0.10), sy, 0.96, 0.12 if not is_main else 0.024, 0.022, 0.024 if not is_main else 0.42, handle_mat, "Openings", bevel=0.004)
             hl.parent = piv
     else:
         add_box(f"{name}_ft", cx, cy, z1 - ft / 2, fd, width, ft, frame_mat, "Openings", bevel=0.005)
         add_box(f"{name}_fl", cx, cy - width / 2 + ft / 2, (z0 + z1) / 2, fd, ft, height, frame_mat, "Openings", bevel=0.005)
         add_box(f"{name}_fr", cx, cy + width / 2 - ft / 2, (z0 + z1) / 2, fd, ft, height, frame_mat, "Openings", bevel=0.005)
-        hinge = Vector((cx, cy - width / 2 + ft, FLOOR_TOP))
-        leaf_w = width - ft * 2
-        leaf_h = z1 - ft - FLOOR_TOP
+        hinge = Vector((cx, cy + (width / 2 - ft) if hinge_at_max else cy - (width / 2 - ft), FLOOR_TOP))
+        # Closed leaf extends along (+Y if not hinge_at_max else -Y).
+        # swing_sign = +1 -> East (+X), -1 -> West (-X).
+        rot_z = (swing_sign if hinge_at_max else -swing_sign) * open_angle
         piv = bpy.data.objects.new(f"{name}_piv", None)
         piv.location = hinge
-        piv.rotation_euler = (0.0, 0.0, open_angle * open_dir)
+        piv.rotation_euler = (0.0, 0.0, rot_z)
         COLS["Openings"].objects.link(piv)
-        leaf = add_box(f"{name}_leaf", 0, leaf_w / 2, leaf_h / 2, 0.042, leaf_w, leaf_h, leaf_mat, "Openings", bevel=0.006)
+        leaf = add_box(f"{name}_leaf", 0, sgn_len * leaf_w / 2, leaf_h / 2, 0.042, leaf_w, leaf_h, leaf_mat, "Openings", bevel=0.006)
         leaf.parent = piv
         for pz in (0.48, 1.38):
-            p = add_box(f"{name}_pan{pz:.1f}", 0, leaf_w / 2, pz, 0.052, leaf_w - 0.16, 0.62, frame_mat, "Openings", bevel=0.005)
+            p = add_box(f"{name}_pan{pz:.1f}", 0, sgn_len * leaf_w / 2, pz, 0.052, leaf_w - 0.16, 0.62, frame_mat, "Openings", bevel=0.005)
             p.parent = piv
         for sx in (-0.042, 0.042):
-            hl = add_box(f"{name}_hdl{sx:.2f}", sx, leaf_w - 0.10, 0.96, 0.022, 0.12 if not is_main else 0.024, 0.024 if not is_main else 0.42, handle_mat, "Openings", bevel=0.004)
+            hl = add_box(f"{name}_hdl{sx:.2f}", sx, sgn_len * (leaf_w - 0.10), 0.96, 0.022, 0.12 if not is_main else 0.024, 0.024 if not is_main else 0.42, handle_mat, "Openings", bevel=0.004)
             hl.parent = piv
 
 def build_curtain_pair(name, cx, cy, width, z_bottom, z_top, horiz, normal_offset, drape_mat, sheer_mat):
@@ -981,22 +983,40 @@ def build_walls():
                         w_actual, thick, horiz, k, -1 if mirrored else 1
                     )
                 elif k.startswith("D"):
+                    # Exact per-door swing table for WEST half (104/103); EAST half (101/102) is a true X-mirror!
+                    # Tuple: (hinge_at_max_west, swing_sign_west, open_angle_rad)
+                    #   horiz=True:  hinge_at_max=True -> East jamb;  swing_sign=+1 -> North (+Y), -1 -> South (-Y)
+                    #   horiz=False: hinge_at_max=True -> North jamb; swing_sign=+1 -> East (+X),  -1 -> West (-X)
+                    DOOR_SWING_WEST = {
+                        (280, 295): (True,  +1.0, 1.22),  # 104/101 Bed1  -> hinges wall 304, swings N into Bed1
+                        (323, 295): (False, +1.0, 1.22),  # 104/101 Bed2  -> hinges wall 304, swings N into Bed2
+                        (385, 295): (False, -1.0, 1.13),  # 104/101 Bath1 -> hinges wall 360, swings S into Bath1
+                        (304, 400): (False, +1.0, 1.19),  # 104/101 Bath2 -> hinges wall 425, swings inward into Bath2
+                        (463, 540): (False, -1.0, 1.52),  # 104/101 Main  -> hinges party wall 563, swings flat inside flat
+                        (463, 585): (True,  -1.0, 1.52),  # 103/102 Main  -> hinges party wall 563, swings flat inside flat
+                        (364, 835): (True,  -1.0, 1.22),  # 103/102 Bed1  -> vertical wall 364 from PSG, hinges N wall 813, swings into Bed1
+                        (388, 865): (False, -1.0, 1.22),  # 103/102 Bed2  -> hinges wall 364, swings S into Bed2
+                        (416, 775): (False, +1.0, 1.19),  # 103/102 Bath1 -> hinges wall 800, swings inward into Bath1
+                        (455, 865): (False, +1.0, 1.13),  # 103/102 Bath2 -> hinges wall 435, swings N into Bath2
+                    }
                     is_main = (abs(f_px - 463) < 4 or abs(f_px - 591) < 4) and (520 < (p0 + p1) / 2 < 610)
-                    # Swing main doors cleanly INTO each flat so sightlines from lobby & inside rooms are 100% clear!
-                    if is_main:
-                        ang = 1.52
-                        # Vertical door on west wall (f_px=463): hinge is at south edge -> positive rot swings into WEST flat (-X)!
-                        # Vertical door on east wall (f_px=591): hinge is at south edge -> negative rot swings into EAST flat (+X)!
-                        odir = -1.0 if mirrored else 1.0
+                    ox_west = int(round(mirror_px(ox) if mirrored else ox))
+                    oy_west = int(round(oy))
+                    h_max_w, s_sgn_w, ang = DOOR_SWING_WEST.get((ox_west, oy_west), (False, 1.0, 1.15))
+                    if horiz:
+                        # Mirroring across X swaps West/East jambs; North/South swing stays the same!
+                        h_max = (not h_max_w) if mirrored else h_max_w
+                        s_sgn = s_sgn_w
                     else:
-                        ang = 1.15
-                        odir = -1.0 if mirrored else 1.0
+                        # Mirroring across X keeps North/South jambs; East/West swing flips sign!
+                        h_max = h_max_w
+                        s_sgn = -s_sgn_w if mirrored else s_sgn_w
                     build_door_assembly(
                         f"Door_{k}_{wi}_{int(mirrored)}_{ci}",
                         (p0 + p1) / 2.0 if horiz else f_px,
                         f_px if horiz else (p0 + p1) / 2.0,
                         w_actual, top, thick, horiz,
-                        open_angle=ang, is_main=is_main, open_dir=odir
+                        open_angle=ang, is_main=is_main, hinge_at_max=h_max, swing_sign=s_sgn
                     )
                 elif k == "O":
                     # clean wood portal trim for open passage
@@ -1128,15 +1148,16 @@ def build_lobby_stair_lift():
             add_rect_px(f"LobbySlat_{side}_{i}", sx_px - 1.0, 622, sx_px + 1.0, 654, FLOOR_TOP, 2.52, MATS["Wood_LobbySlat"], "Lobby_Stair_Lift", bevel=0.004)
 
     # Flat Number Plaques (brass on dark matte backing) right next to each main entrance door
+    # Note: FONT rotated (pi/2, 0, rz) faces (-X when rz=-pi/2, +X when rz=+pi/2).
     plaques = [
-        ("101", px_to_x(591) - 0.105, py_to_y(515), math.pi / 2.0),   # East wall facing West into lobby
-        ("102", px_to_x(591) - 0.105, py_to_y(612), math.pi / 2.0),
-        ("104", px_to_x(463) + 0.105, py_to_y(515), -math.pi / 2.0),  # West wall facing East into lobby
-        ("103", px_to_x(463) + 0.105, py_to_y(612), -math.pi / 2.0),
+        ("101", px_to_x(591) - 0.105, py_to_y(515), -math.pi / 2.0),  # East wall facing West into lobby
+        ("102", px_to_x(591) - 0.105, py_to_y(612), -math.pi / 2.0),
+        ("104", px_to_x(463) + 0.105, py_to_y(515), math.pi / 2.0),   # West wall facing East into lobby
+        ("103", px_to_x(463) + 0.105, py_to_y(612), math.pi / 2.0),
     ]
     for num, px, py, rz in plaques:
         add_box(f"PlaqueBG_{num}", px, py, 1.56, 0.015, 0.22, 0.11, MATS["Metal_Black"], "Lobby_Stair_Lift", bevel=0.003)
-        off_x = -0.012 if rz > 0 else 0.012
+        off_x = -0.012 if rz < 0 else 0.012
         add_text_plaque(f"PlaqueTxt_{num}", num, px + off_x, py, 1.56, rz, size=0.068, mat=MATS["Brass_Brushed"], col_name="Lobby_Stair_Lift")
 
     # U-shaped Marble Staircase (going UP to 2nd floor + subtle flight going DOWN to stilt)

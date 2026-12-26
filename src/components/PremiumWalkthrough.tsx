@@ -30,7 +30,6 @@ import {
   RotateCw,
   Sun,
   Sunrise,
-  Sparkles,
   X,
 } from 'lucide-react'
 import { Surroundings } from './Surroundings'
@@ -204,6 +203,39 @@ class ViewerErrorBoundary extends Component<
 // -----------------------------------------------------------------------------
 // GLB MODEL WITH PHOTOREALISTIC PBR UPGRADE PASS
 // -----------------------------------------------------------------------------
+const TINY_SHADOW_SUBSTRS = [
+  '_leg',
+  '_pil',
+  '_apil',
+  '_book',
+  '_vase',
+  '_lf',
+  '_hdl',
+  '_seam',
+  '_fau',
+  '_cl_',
+  '_lbase',
+  '_lshd',
+  '_wire',
+  'DLTrim_',
+  'DLGlow_',
+  'FanBlade',
+  'LinWire',
+  'ChRod',
+  'GlobWire',
+  'Crt',
+  'Curtain',
+]
+
+function isSmallClutter(name: string): boolean {
+  return TINY_SHADOW_SUBSTRS.some((s) => name.includes(s))
+}
+
+function detectIsMobile(): boolean {
+  if (typeof window === 'undefined') return false
+  return window.innerWidth < 768 || (navigator.maxTouchPoints > 1 && window.innerWidth < 1024)
+}
+
 const LuxuryFirstFloorModel: React.FC<{
   showCeiling: boolean
   emissiveMult: number
@@ -213,7 +245,8 @@ const LuxuryFirstFloorModel: React.FC<{
   onHoverFloor: (f: 1 | 2 | 3 | null) => void
   onSelectFloor: (f: 1 | 2 | 3) => void
   evening: boolean
-}> = ({
+  isMobile: boolean
+}> = React.memo(({
   showCeiling,
   emissiveMult,
   activeFloor,
@@ -222,6 +255,7 @@ const LuxuryFirstFloorModel: React.FC<{
   onHoverFloor,
   onSelectFloor,
   evening,
+  isMobile,
 }) => {
   const { scene } = useGLTF(MODEL_URL)
   const emissiveMatsRef = useRef<Array<{ mat: THREE.MeshStandardMaterial; base: number }>>([])
@@ -252,12 +286,14 @@ const LuxuryFirstFloorModel: React.FC<{
         obj.name.startsWith('Lobby_Floor') ||
         obj.name.startsWith('FloorSlab') ||
         obj.name.includes('Rug')
+      const isClutter = isSmallClutter(obj.name)
 
-      obj.castShadow = !isGlass && !isLED && !isRugOrFloor && !obj.name.startsWith('BalDeck')
-      obj.receiveShadow = !isLED
+      obj.castShadow = !isGlass && !isLED && !isRugOrFloor && !isClutter && !obj.name.startsWith('BalDeck')
+      obj.receiveShadow = !isLED && !isClutter
 
       if (processedMats.has(mname)) return
       processedMats.add(mname)
+      const aniso = isMobile ? 2 : 8
 
       // Upgrade PBR properties to closely match Blender Cycles sheen/clearcoat/glass
       if (
@@ -281,7 +317,7 @@ const LuxuryFirstFloorModel: React.FC<{
         })
         if (pm.map) {
           pm.map.colorSpace = THREE.SRGBColorSpace
-          pm.map.anisotropy = 8
+          pm.map.anisotropy = aniso
         }
         replaceMaterialInScene(scene, mname, pm)
       } else if (
@@ -299,13 +335,13 @@ const LuxuryFirstFloorModel: React.FC<{
           color: rawMat.color,
           roughness: rawMat.roughness,
           metalness: mname === 'Cab_103' ? 0.18 : 0.0,
-          clearcoat: isTile ? 0.36 : 0.24,
+          clearcoat: isMobile ? 0 : isTile ? 0.36 : 0.24,
           clearcoatRoughness: 0.2,
           envMapIntensity: 0.85,
         })
         if (pm.map) {
           pm.map.colorSpace = THREE.SRGBColorSpace
-          pm.map.anisotropy = 8
+          pm.map.anisotropy = aniso
         }
         replaceMaterialInScene(scene, mname, pm)
       } else if (mname === 'Glass_Window' || mname === 'Glass_Railing' || mname === 'Glass_Shower') {
@@ -373,7 +409,7 @@ const LuxuryFirstFloorModel: React.FC<{
         emList.push({ mat: rawMat, base })
       } else if (rawMat.map) {
         rawMat.map.colorSpace = THREE.SRGBColorSpace
-        rawMat.map.anisotropy = 4
+        rawMat.map.anisotropy = isMobile ? 1 : 4
         rawMat.envMapIntensity = 0.45
       }
     })
@@ -383,13 +419,24 @@ const LuxuryFirstFloorModel: React.FC<{
     ceilingObjsRef.current = ceilList
     // Clone upgraded typical floor for 2nd & 3rd floors (shares GPU geometries/textures — 0 extra download!)
     if (!extraFloorsRef.current) {
-      extraFloorsRef.current = {
-        f2: scene.clone(true),
-        f3: scene.clone(true),
+      const f2 = scene.clone(true)
+      const f3 = scene.clone(true)
+      // On mobile, only let outer structure/walls/slabs cast shadows on cloned upper floors
+      if (isMobile) {
+        const stripSmallShadows = (root: THREE.Object3D) => {
+          root.traverse((o) => {
+            if (o instanceof THREE.Mesh && !o.name.startsWith('W') && !o.name.startsWith('FloorSlab') && !o.name.startsWith('Bal')) {
+              o.castShadow = false
+            }
+          })
+        }
+        stripSmallShadows(f2)
+        stripSmallShadows(f3)
       }
+      extraFloorsRef.current = { f2, f3 }
     }
     setUpgraded(true)
-  }, [scene])
+  }, [scene, isMobile])
 
   useEffect(() => {
     const keepCeil = viewScope === 'building' ? true : showCeiling
@@ -455,7 +502,7 @@ const LuxuryFirstFloorModel: React.FC<{
         ))}
     </group>
   )
-}
+})
 
 function replaceMaterialInScene(root: THREE.Object3D, matName: string, newMat: THREE.Material) {
   root.traverse((o) => {
@@ -474,26 +521,28 @@ const CameraController: React.FC<{
   meta: SceneMeta | null
   navMode: NavMode
   tourPlaying: boolean
-  tourProgress: number
+  tourProgressRef: React.MutableRefObject<number>
   tourSpeed: number
-  onTourProgress: (p: number) => void
+  onTourFrameDom: (p: number) => void
   onTourStopChange: (stop: { room: string; flat: string } | null) => void
   flyTarget: Viewpoint | null
   onFlyDone: () => void
   walkMoveRef: React.MutableRefObject<{ fwd: number; right: number; sprint: boolean }>
   yOffset: number
+  isMobile: boolean
 }> = ({
   meta,
   navMode,
   tourPlaying,
-  tourProgress,
+  tourProgressRef,
   tourSpeed,
-  onTourProgress,
+  onTourFrameDom,
   onTourStopChange,
   flyTarget,
   onFlyDone,
   walkMoveRef,
   yOffset,
+  isMobile,
 }) => {
   const { camera, gl } = useThree()
   const controlsRef = useRef<OrbitControlsImpl | null>(null)
@@ -512,8 +561,15 @@ const CameraController: React.FC<{
   const draggingRef = useRef(false)
   const lastMouseRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 })
   const lastStopRef = useRef<string>('')
-  const progressRef = useRef(tourProgress)
-  progressRef.current = tourProgress
+  // Pre-allocated scratch vectors to eliminate GC pauses during 60 FPS tour/walk!
+  const tmpA = useMemo(() => new THREE.Vector3(), [])
+  const tmpB = useMemo(() => new THREE.Vector3(), [])
+  const tmpC = useMemo(() => new THREE.Vector3(), [])
+  const tmpPos = useMemo(() => new THREE.Vector3(), [])
+  const tmpTgt = useMemo(() => new THREE.Vector3(), [])
+  const tmpFwd = useMemo(() => new THREE.Vector3(), [])
+  const tmpStr = useMemo(() => new THREE.Vector3(), [])
+  const tmpEul = useMemo(() => new THREE.Euler(0, 0, 0, 'YXZ'), [])
 
   // Sample exact collision-free piecewise path with gentle look-ahead smoothing
   // so camera glides like a real cinema gimbal through every doorway & room.
@@ -533,24 +589,18 @@ const CameraController: React.FC<{
     const c = stops[Math.min(idx + 2, stops.length - 1)]
     const span = Math.max(b.t - a.t, 1e-5)
     const u = THREE.MathUtils.clamp((tt - a.t) / span, 0, 1)
-    // Soft sine-in-out ease keeps doorway transit crisp while lingering gently at corners
     const posEase = u * 0.65 + (u * u * (3 - 2 * u)) * 0.35
-    const pos = new THREE.Vector3().lerpVectors(
-      new THREE.Vector3(...a.pos),
-      new THREE.Vector3(...b.pos),
-      posEase
-    )
-    pos.y += yOffset
-    // Smooth look-ahead blend prevents sudden head snaps at turn points
+    tmpA.set(a.pos[0], a.pos[1], a.pos[2])
+    tmpB.set(b.pos[0], b.pos[1], b.pos[2])
+    tmpPos.lerpVectors(tmpA, tmpB, posEase)
+    tmpPos.y += yOffset
     const tgtEase = u * u * (3 - 2 * u)
-    const tgtAB = new THREE.Vector3().lerpVectors(
-      new THREE.Vector3(...a.target),
-      new THREE.Vector3(...b.target),
-      tgtEase
-    )
-    const tgt = tgtAB.lerp(new THREE.Vector3(...c.target), tgtEase * 0.22)
-    tgt.y += yOffset
-    return { pos, tgt, stop: a }
+    tmpA.set(a.target[0], a.target[1], a.target[2])
+    tmpB.set(b.target[0], b.target[1], b.target[2])
+    tmpC.set(c.target[0], c.target[1], c.target[2])
+    tmpTgt.lerpVectors(tmpA, tmpB, tgtEase).lerp(tmpC, tgtEase * 0.22)
+    tmpTgt.y += yOffset
+    return { pos: tmpPos, tgt: tmpTgt, stop: a }
   }
 
   // Trigger crisp transition when user clicks a viewpoint button (snap instantaneously across walls!)
@@ -670,17 +720,16 @@ const CameraController: React.FC<{
     const dt = Math.min(rawDelta, 0.05)
     const pCam = camera as THREE.PerspectiveCamera
 
-    // 1. Slow, silky-smooth Auto Tour glide (cinema gimbal damping, zero wall clipping!)
+    // 1. Slow, silky-smooth Auto Tour glide (zero React re-renders per frame!)
     if (tourPlaying && meta?.tour?.length) {
       const tourDur = (meta.tourDurationSec || 130.0) * 1.5 // calm ~3:15 pace
-      let next = progressRef.current + (dt * tourSpeed) / tourDur
+      let next = tourProgressRef.current + (dt * tourSpeed) / tourDur
       if (next >= 1.0) next = 0.0
-      progressRef.current = next
-      onTourProgress(next)
+      tourProgressRef.current = next
+      onTourFrameDom(next)
 
       const sample = sampleTour(next)
       if (!sample) return
-      // Ultra-smooth critically damped gimbal feel
       const kPos = 1 - Math.exp(-dt * 4.8)
       const kTgt = 1 - Math.exp(-dt * 2.8)
       camera.position.lerp(sample.pos, kPos)
@@ -723,18 +772,18 @@ const CameraController: React.FC<{
       return
     }
 
-    // 3. Free Walk FPS controls
+    // 3. Free Walk FPS controls (zero per-frame allocations)
     if (navMode === 'walk') {
-      const euler = new THREE.Euler(pitchRef.current, yawRef.current, 0, 'YXZ')
-      camera.quaternion.setFromEuler(euler)
+      tmpEul.set(pitchRef.current, yawRef.current, 0, 'YXZ')
+      camera.quaternion.setFromEuler(tmpEul)
       const { fwd, right, sprint } = walkMoveRef.current
       if (fwd !== 0 || right !== 0) {
         const speed = (sprint ? 4.4 : 2.3) * dt
-        const forward = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(0, yawRef.current, 0))
-        const strafe = new THREE.Vector3(1, 0, 0).applyEuler(new THREE.Euler(0, yawRef.current, 0))
-        camera.position.addScaledVector(forward, fwd * speed)
-        camera.position.addScaledVector(strafe, right * speed)
-        // Soft floor bounding clamp so users stay inside the active floor footprint
+        tmpEul.set(0, yawRef.current, 0, 'YXZ')
+        tmpFwd.set(0, 0, -1).applyEuler(tmpEul)
+        tmpStr.set(1, 0, 0).applyEuler(tmpEul)
+        camera.position.addScaledVector(tmpFwd, fwd * speed)
+        camera.position.addScaledVector(tmpStr, right * speed)
         camera.position.x = THREE.MathUtils.clamp(camera.position.x, -9.8, 9.8)
         camera.position.z = THREE.MathUtils.clamp(camera.position.z, -10.5, 10.2)
         camera.position.y = 1.54 + yOffset
@@ -747,9 +796,10 @@ const CameraController: React.FC<{
       ref={controlsRef}
       enabled={navMode === 'orbit' && !tourPlaying}
       enableDamping
-      dampingFactor={0.055}
-      rotateSpeed={0.78}
-      zoomSpeed={0.9}
+      dampingFactor={isMobile ? 0.075 : 0.055}
+      rotateSpeed={isMobile ? 0.65 : 0.78}
+      zoomSpeed={isMobile ? 0.85 : 0.9}
+      panSpeed={isMobile ? 0.75 : 0.9}
       maxPolarAngle={Math.PI * 0.52}
       minDistance={0.8}
       maxDistance={64}
@@ -759,14 +809,24 @@ const CameraController: React.FC<{
 }
 
 // -----------------------------------------------------------------------------
-// LIGHTING & ENVIRONMENT RIG
+// LIGHTING & ENVIRONMENT RIG (smart light culling for blazing mobile FPS!)
 // -----------------------------------------------------------------------------
+const FLOOR_BOUNCE_LIGHTS: Array<{ name: string; pos: [number, number, number] }> = [
+  { name: 'Q_101', pos: [4.6, 2.2, -4.4] },
+  { name: 'Q_104', pos: [-4.6, 2.2, -4.4] },
+  { name: 'Q_102', pos: [4.6, 2.2, 4.4] },
+  { name: 'Q_103', pos: [-4.6, 2.2, 4.4] },
+]
+
 const LightingRig: React.FC<{
   mood: LightingMood
   meta: SceneMeta | null
   showCeiling: boolean
   yOffset: number
-}> = ({ mood, meta, showCeiling, yOffset }) => {
+  viewScope: 'building' | 'floor' | 'room'
+  isMobile: boolean
+  activeGroup: string
+}> = React.memo(({ mood, meta, showCeiling, yOffset, viewScope, isMobile, activeGroup }) => {
   const m = MOODS[mood]
   const { gl } = useThree()
 
@@ -775,11 +835,27 @@ const LightingRig: React.FC<{
     gl.toneMappingExposure = m.exposure
   }, [gl, m.exposure])
 
-  // Keep ALL rooms warmly lit (all 16 Fill lights + Lobby + gentle camera fill for toilets/corridors!)
+  // Smart interior light selection:
+  //  - building view: 0 point lights (huge FPS win + clean sunlight exterior!)
+  //  - floor cutaway: 4 quadrant lights
+  //  - room/tour view: desktop all room lights; mobile max 6 lights (focused on active flat!)
   const interiorLights = useMemo(() => {
-    if (!meta?.lights) return []
-    return meta.lights.filter((l) => l.name.startsWith('Fill_') || l.name.startsWith('Lobby_Spot_'))
-  }, [meta])
+    if (viewScope === 'building') return []
+    if (viewScope === 'floor' || !showCeiling) return FLOOR_BOUNCE_LIGHTS
+    if (!meta?.lights) return FLOOR_BOUNCE_LIGHTS
+    const all = meta.lights.filter((l) => l.name.startsWith('Fill_') || l.name.startsWith('Lobby_Spot_'))
+    if (!isMobile) return all
+    // On mobile, prioritize lights belonging to the active flat + lobby (max 6 point lights!)
+    const preferred = all.filter((l) =>
+      activeGroup === 'core'
+        ? l.name.includes('Lobby')
+        : l.name.includes(activeGroup) || l.name.includes('Lobby_Spot_550')
+    )
+    return (preferred.length >= 2 ? preferred : FLOOR_BOUNCE_LIGHTS).slice(0, 6)
+  }, [meta, viewScope, showCeiling, isMobile, activeGroup])
+
+  const shadowRes = isMobile ? 1024 : 2048
+  const shadowBound = viewScope === 'building' ? 24 : 16
 
   return (
     <>
@@ -798,7 +874,7 @@ const LightingRig: React.FC<{
       )}
 
       {/* Procedural offline HDR studio/sky reflection map — zero external network fetches! */}
-      <Environment resolution={256} frames={1} environmentIntensity={m.envIntensity}>
+      <Environment resolution={isMobile ? 128 : 256} frames={1} environmentIntensity={m.envIntensity}>
         <Lightformer
           form="rect"
           intensity={mood === 'evening' ? 0.5 : 2.2}
@@ -862,11 +938,11 @@ const LightingRig: React.FC<{
         color={m.sunColor}
         intensity={m.sunIntensity}
         castShadow
-        shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-22}
-        shadow-camera-right={22}
-        shadow-camera-top={22}
-        shadow-camera-bottom={-22}
+        shadow-mapSize={[shadowRes, shadowRes]}
+        shadow-camera-left={-shadowBound}
+        shadow-camera-right={shadowBound}
+        shadow-camera-top={shadowBound}
+        shadow-camera-bottom={-shadowBound}
         shadow-camera-near={1}
         shadow-camera-far={95}
         shadow-bias={-0.0004}
@@ -874,25 +950,29 @@ const LightingRig: React.FC<{
       />
 
       {/* Subtle warm fill inside smaller enclosed rooms/toilets along camera */}
-      <CameraFillLight mood={mood} />
+      {viewScope === 'room' && <CameraFillLight mood={mood} />}
 
-      {/* Warm interior cove/room bounce lights (tracks active floor height!) */}
+      {/* Warm interior cove/room bounce lights (culled smartly by view scope & mobile!) */}
       {interiorLights.map((l) => (
         <pointLight
           key={l.name}
           position={[l.pos[0], Math.min(l.pos[1], 2.38) + yOffset, l.pos[2]]}
           color="#ffebd0"
-          intensity={(l.name.startsWith('Lobby_') ? 4.2 : 6.2) * m.interiorMult * (showCeiling ? 1.0 : 0.35)}
-          distance={9.5}
+          intensity={
+            (l.name.startsWith('Lobby_') ? 4.2 : viewScope === 'floor' ? 9.5 : isMobile ? 8.2 : 6.2) *
+            m.interiorMult *
+            (showCeiling ? 1.0 : 0.45)
+          }
+          distance={viewScope === 'floor' ? 14 : 10}
           decay={2}
         />
       ))}
 
       {/* Lush trees, palms, shrubs, garden lawn & compound anchoring the 1st floor */}
-      <Surroundings mood={mood} />
+      <Surroundings mood={mood} isMobile={isMobile} />
     </>
   )
-}
+})
 
 const CameraFillLight: React.FC<{ mood: LightingMood }> = ({ mood }) => {
   const { camera } = useThree()
@@ -946,15 +1026,21 @@ const FloorPlanBadges: React.FC<{
 }
 
 // -----------------------------------------------------------------------------
-// TOUCH VIRTUAL JOYSTICK (for smooth thumb-driven Free Walk on mobile & touch)
+// TOUCH VIRTUAL JOYSTICK (direct DOM transform — zero React re-renders!)
 // -----------------------------------------------------------------------------
 const VirtualJoystick: React.FC<{
   onMove: (fwd: number, right: number) => void
-}> = ({ onMove }) => {
+}> = React.memo(({ onMove }) => {
   const baseRef = useRef<HTMLDivElement>(null)
-  const [knob, setKnob] = useState({ x: 0, y: 0 })
+  const knobRef = useRef<HTMLDivElement>(null)
   const activeIdRef = useRef<number | null>(null)
-  const MAX_R = 30
+  const MAX_R = 32
+
+  const setKnobDom = (x: number, y: number) => {
+    if (knobRef.current) {
+      knobRef.current.style.transform = `translate3d(${x}px, ${y}px, 0)`
+    }
+  }
 
   const updateFromClient = (clientX: number, clientY: number) => {
     const el = baseRef.current
@@ -967,13 +1053,13 @@ const VirtualJoystick: React.FC<{
     const ang = Math.atan2(dy, dx)
     const kx = dist > 0.5 ? Math.cos(ang) * clamped : 0
     const ky = dist > 0.5 ? Math.sin(ang) * clamped : 0
-    setKnob({ x: kx, y: ky })
+    setKnobDom(kx, ky)
     onMove(-ky / MAX_R, kx / MAX_R)
   }
 
   const reset = () => {
     activeIdRef.current = null
-    setKnob({ x: 0, y: 0 })
+    setKnobDom(0, 0)
     onMove(0, 0)
   }
 
@@ -997,40 +1083,330 @@ const VirtualJoystick: React.FC<{
         reset()
       }}
       onPointerCancel={reset}
-      className="pointer-events-auto relative flex h-24 w-24 touch-none items-center justify-center rounded-full border border-amber-300/40 bg-zinc-950/50 backdrop-blur-md shadow-2xl"
+      className="pointer-events-auto relative flex h-24 w-24 touch-none items-center justify-center rounded-full border border-amber-300/45 bg-zinc-950/55 shadow-2xl backdrop-blur-md active:border-amber-300/80"
       aria-label="Walk Joystick"
     >
-      <div className="h-14 w-14 rounded-full border border-white/10" />
+      <div className="h-14 w-14 rounded-full border border-white/12" />
       <div
-        style={{ transform: `translate(${knob.x}px, ${knob.y}px)` }}
-        className="absolute h-10 w-10 rounded-full border border-amber-200/80 bg-amber-300/75 shadow-lg transition-transform duration-75"
+        ref={knobRef}
+        className="absolute h-10 w-10 rounded-full border border-amber-100/85 bg-amber-300/80 shadow-lg will-change-transform"
       />
     </div>
   )
-}
+})
 
 // -----------------------------------------------------------------------------
-// LOADING OVERLAY
+// ANIMATED ARCHITECTURAL BLUEPRINT LOADING SCREEN
 // -----------------------------------------------------------------------------
-const LoadingScreen: React.FC = () => {
+const LoadingScreen: React.FC<{ metaReady: boolean }> = ({ metaReady }) => {
   const { progress, active } = useProgress()
-  if (!active && progress >= 100) return null
+  const [displayPct, setDisplayPct] = useState(0)
+  const [exiting, setExiting] = useState(false)
+  const [gone, setGone] = useState(false)
+
+  const ready = !active && progress >= 100 && metaReady
+  const targetPct = ready ? 100 : Math.min(99, Math.max(8, progress * (metaReady ? 1 : 0.92)))
+
+  // Smooth eased percentage counter so progress bar never jumps harshly
+  useEffect(() => {
+    let raf = 0
+    const tick = () => {
+      setDisplayPct((prev) => {
+        const diff = targetPct - prev
+        if (Math.abs(diff) < 0.35) return targetPct
+        return prev + diff * 0.14
+      })
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [targetPct])
+
+  // Graceful fade & scale reveal once both GLB and metadata are ready
+  useEffect(() => {
+    if (!ready) return
+    const t1 = window.setTimeout(() => setExiting(true), 260)
+    const t2 = window.setTimeout(() => setGone(true), 980)
+    return () => {
+      window.clearTimeout(t1)
+      window.clearTimeout(t2)
+    }
+  }, [ready])
+
+  if (gone) return null
+
+  const pct = Math.round(displayPct)
+  const stageText =
+    pct < 28
+      ? 'Drafting architectural blueprint…'
+      : pct < 55
+        ? 'Building 4 mirrored residences…'
+        : pct < 80
+          ? 'Texturing marble, teak & brass…'
+          : pct < 99
+            ? 'Balancing golden-hour light…'
+            : 'Entering 3D walkthrough…'
+
+  const lit104 = pct >= 20
+  const lit101 = pct >= 42
+  const lit103 = pct >= 64
+  const lit102 = pct >= 84
+
   return (
-    <div className="pointer-events-none fixed inset-0 z-50 flex flex-col items-center justify-center bg-zinc-950/92 backdrop-blur-md">
-      <div className="flex flex-col items-center gap-4 px-6 text-center">
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-300/30 bg-amber-300/10">
-          <Sparkles className="h-6 w-6 text-amber-300 animate-pulse" />
+    <div
+      className={`fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-[#09090d] transition-all duration-700 ease-out ${
+        exiting ? 'pointer-events-none scale-[1.03] opacity-0' : 'opacity-100'
+      }`}
+    >
+      {/* Subtle blueprint drafting grid + warm champagne radial ambient glow */}
+      <div className="blueprint-grid pointer-events-none absolute inset-0 opacity-85" />
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(circle at 50% 44%, rgba(252,211,77,0.13) 0%, rgba(252,211,77,0.03) 34%, rgba(9,9,13,0.92) 74%)',
+        }}
+      />
+      {/* Gentle scanning light sweep across the blueprint */}
+      <div className="bp-scan-line pointer-events-none absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-transparent via-amber-300/[0.06] to-transparent" />
+
+      {/* Center Drafting Composition */}
+      <div className="relative z-10 flex w-full max-w-sm flex-col items-center px-6 text-center">
+        {/* Corner drafting ticks */}
+        <span className="mb-3 inline-flex items-center gap-2 rounded-full border border-amber-300/25 bg-amber-300/[0.06] px-3 py-1 text-[10px] font-medium uppercase tracking-[0.26em] text-amber-200/90 backdrop-blur-sm">
+          <span className="h-1.5 w-1.5 rounded-full bg-amber-300 animate-pulse" />
+          Architectural 3D View
+        </span>
+
+        {/* Animated SVG Floor-Plan Blueprint Silhouette (exact 4-flat symmetric layout!) */}
+        <div className="relative my-2 w-[270px] sm:w-[310px]">
+          <svg
+            viewBox="0 0 320 270"
+            className="h-auto w-full drop-shadow-[0_0_24px_rgba(252,211,77,0.16)]"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            {/* Subtle pulsing radar ring centered on lift lobby */}
+            <circle
+              cx="160"
+              cy="140"
+              r="98"
+              stroke="rgba(252,211,77,0.11)"
+              strokeWidth="0.8"
+              strokeDasharray="3 5"
+              className="bp-compass-ring"
+            />
+            <circle
+              cx="160"
+              cy="140"
+              r="122"
+              stroke="rgba(255,255,255,0.06)"
+              strokeWidth="0.7"
+            />
+
+            {/* Progressive Flat Glow Fills (104 NW, 101 NE, 103 SW, 102 SE) */}
+            <path
+              d="M44 36 H138 V142 H70 V106 H44 Z"
+              fill={lit104 ? 'rgba(252,211,77,0.12)' : 'rgba(255,255,255,0.01)'}
+              style={{ transition: 'fill 650ms ease' }}
+            />
+            <path
+              d="M276 36 H182 V142 H250 V106 H276 Z"
+              fill={lit101 ? 'rgba(252,211,77,0.12)' : 'rgba(255,255,255,0.01)'}
+              style={{ transition: 'fill 650ms ease' }}
+            />
+            <path
+              d="M70 142 H160 V244 H66 V186 H70 Z"
+              fill={lit103 ? 'rgba(252,211,77,0.12)' : 'rgba(255,255,255,0.01)'}
+              style={{ transition: 'fill 650ms ease' }}
+            />
+            <path
+              d="M250 142 H160 V244 H254 V186 H250 Z"
+              fill={lit102 ? 'rgba(252,211,77,0.12)' : 'rgba(255,255,255,0.01)'}
+              style={{ transition: 'fill 650ms ease' }}
+            />
+
+            {/* Exterior Building Outline (draws itself in smoothly!) */}
+            <path
+              d="M44 36 H138 V68 H182 V36 H276 V106 H250 V186 H254 V244 H66 V186 H70 V106 H44 Z"
+              stroke="#fcd34d"
+              strokeWidth="1.9"
+              strokeLinejoin="round"
+              className="bp-line"
+              style={{ ['--len' as string]: 1100 }}
+            />
+
+            {/* Central Stair & Lift Core + Party Walls */}
+            <path
+              d="M138 68 V186 H182 V68 M138 110 H182 M138 142 H182 M160 186 V244"
+              stroke="rgba(253,230,138,0.75)"
+              strokeWidth="1.3"
+              className="bp-line bp-delay-1"
+              style={{ ['--len' as string]: 500 }}
+            />
+
+            {/* Interior Flat Room Dividers (West & East Mirrors) */}
+            <path
+              d="M44 72 H138 M96 36 V72 M138 142 H70 M112 186 V244 M70 186 H138"
+              stroke="rgba(255,255,255,0.42)"
+              strokeWidth="1"
+              className="bp-line bp-delay-2"
+              style={{ ['--len' as string]: 450 }}
+            />
+            <path
+              d="M276 72 H182 M224 36 V72 M182 142 H250 M208 186 V244 M250 186 H182"
+              stroke="rgba(255,255,255,0.42)"
+              strokeWidth="1"
+              className="bp-line bp-delay-2"
+              style={{ ['--len' as string]: 450 }}
+            />
+
+            {/* Mirrored Entrance Door Swing Arcs (subtle architectural drafting detail!) */}
+            <path
+              d="M138 134 A12 12 0 0 0 126 122 M182 134 A12 12 0 0 1 194 122 M138 150 A12 12 0 0 1 126 162 M182 150 A12 12 0 0 0 194 162"
+              stroke="rgba(252,211,77,0.7)"
+              strokeWidth="1"
+              strokeDasharray="2.5 2"
+              className="bp-line bp-delay-3"
+              style={{ ['--len' as string]: 120 }}
+            />
+
+            {/* Stair treads inside core */}
+            {[76, 82, 88, 94, 100].map((y) => (
+              <line
+                key={y}
+                x1="143"
+                y1={y}
+                x2="177"
+                y2={y}
+                stroke="rgba(255,255,255,0.28)"
+                strokeWidth="0.9"
+                className="bp-line bp-delay-4"
+                style={{ ['--len' as string]: 40 }}
+              />
+            ))}
+
+            {/* Drafting Crosshair Marks */}
+            <g stroke="rgba(252,211,77,0.45)" strokeWidth="0.9">
+              <path d="M22 16 H32 M27 11 V21" />
+              <path d="M288 16 H298 M293 11 V21" />
+              <path d="M22 256 H32 M27 251 V261" />
+              <path d="M288 256 H298 M293 251 V261" />
+            </g>
+
+            {/* Flat Unit Numbers (illuminate in gold as each flat loads!) */}
+            <text
+              x="92"
+              y="112"
+              textAnchor="middle"
+              fontSize="12"
+              fontWeight="600"
+              fontFamily="JetBrains Mono, monospace"
+              fill={lit104 ? '#fde68a' : 'rgba(255,255,255,0.28)'}
+              style={{ transition: 'fill 500ms ease' }}
+            >
+              04
+            </text>
+            <text
+              x="228"
+              y="112"
+              textAnchor="middle"
+              fontSize="12"
+              fontWeight="600"
+              fontFamily="JetBrains Mono, monospace"
+              fill={lit101 ? '#fde68a' : 'rgba(255,255,255,0.28)'}
+              style={{ transition: 'fill 500ms ease' }}
+            >
+              01
+            </text>
+            <text
+              x="114"
+              y="220"
+              textAnchor="middle"
+              fontSize="12"
+              fontWeight="600"
+              fontFamily="JetBrains Mono, monospace"
+              fill={lit103 ? '#fde68a' : 'rgba(255,255,255,0.28)'}
+              style={{ transition: 'fill 500ms ease' }}
+            >
+              03
+            </text>
+            <text
+              x="206"
+              y="220"
+              textAnchor="middle"
+              fontSize="12"
+              fontWeight="600"
+              fontFamily="JetBrains Mono, monospace"
+              fill={lit102 ? '#fde68a' : 'rgba(255,255,255,0.28)'}
+              style={{ transition: 'fill 500ms ease' }}
+            >
+              02
+            </text>
+            <text
+              x="160"
+              y="130"
+              textAnchor="middle"
+              fontSize="7.5"
+              letterSpacing="1.6"
+              fontFamily="Inter, sans-serif"
+              fill="rgba(255,255,255,0.5)"
+            >
+              LIFT
+            </text>
+            <text
+              x="160"
+              y="167"
+              textAnchor="middle"
+              fontSize="6.5"
+              letterSpacing="1.4"
+              fontFamily="Inter, sans-serif"
+              fill="rgba(252,211,77,0.75)"
+            >
+              CORE
+            </text>
+          </svg>
         </div>
-        <h2 className="text-lg font-light tracking-wide text-zinc-100">
-          Loading 3D Walkthrough
-        </h2>
-        <div className="mt-1 h-1 w-56 overflow-hidden rounded-full bg-zinc-800">
-          <div
-            className="h-full rounded-full bg-gradient-to-r from-amber-400 to-amber-200 transition-all duration-300"
-            style={{ width: `${Math.max(8, Math.round(progress))}%` }}
-          />
+
+        {/* Title + Numeric Percentage + Shimmering Bar */}
+        <div className="flex w-full max-w-[260px] flex-col items-center gap-2.5">
+          <div className="flex w-full items-baseline justify-between">
+            <h2 className="text-sm font-light tracking-[0.06em] text-zinc-100">
+              Interactive Walkthrough
+            </h2>
+            <span className="font-mono text-lg font-medium tabular-nums text-amber-300">
+              {String(pct).padStart(2, '0')}
+              <span className="text-xs text-amber-200/70">%</span>
+            </span>
+          </div>
+
+          <div className="relative h-[3px] w-full overflow-hidden rounded-full bg-white/10">
+            <div
+              className="bp-shimmer-bar relative h-full rounded-full bg-gradient-to-r from-amber-500 via-amber-300 to-amber-100 transition-[width] duration-200 ease-out"
+              style={{ width: `${Math.max(4, pct)}%` }}
+            />
+          </div>
+
+          <p className="min-h-[16px] text-[11px] tracking-wide text-zinc-400">
+            {stageText}
+          </p>
+
+          {/* 3-Floor Ready Pills */}
+          <div className="mt-1 flex items-center gap-1.5 text-[9px] font-medium uppercase tracking-[0.18em] text-zinc-500">
+            {(['1F', '2F', '3F'] as const).map((fl, idx) => (
+              <span
+                key={fl}
+                className={`rounded border px-2 py-0.5 transition-all duration-500 ${
+                  pct >= (idx + 1) * 30
+                    ? 'border-amber-300/40 bg-amber-300/12 text-amber-200'
+                    : 'border-white/10 bg-white/[0.02] text-zinc-500'
+                }`}
+              >
+                {fl}
+              </span>
+            ))}
+          </div>
         </div>
-        <p className="font-mono text-xs text-zinc-500">{Math.round(progress)}%</p>
       </div>
     </div>
   )
@@ -1040,12 +1416,12 @@ const LoadingScreen: React.FC = () => {
 // MAIN EXPORTED COMPONENT
 // -----------------------------------------------------------------------------
 export const PremiumWalkthrough: React.FC = () => {
+  const [isMobile, setIsMobile] = useState<boolean>(() => detectIsMobile())
   const [meta, setMeta] = useState<SceneMeta | null>(null)
   const [mood, setMood] = useState<LightingMood>('golden')
   const [showCeiling, setShowCeiling] = useState(true)
   const [navMode, setNavMode] = useState<NavMode>('orbit')
   const [tourPlaying, setTourPlaying] = useState(false)
-  const [tourProgress, setTourProgress] = useState(0)
   const [tourSpeed, setTourSpeed] = useState(1)
   const [tourStop, setTourStop] = useState<{ room: string; flat: string } | null>(null)
   const [activeView, setActiveView] = useState<string>('building')
@@ -1063,7 +1439,39 @@ export const PremiumWalkthrough: React.FC = () => {
   )
   const walkMoveRef = useRef({ fwd: 0, right: 0, sprint: false })
   const rootRef = useRef<HTMLDivElement>(null)
+  const tourProgressRef = useRef(0)
+  const scrubberRef = useRef<HTMLInputElement>(null)
+  const timeLabelRef = useRef<HTMLSpanElement>(null)
+  const lastSecRef = useRef(-1)
   const yOffset = (activeFloor - 1) * 3.0
+  const tourDurSec = (meta?.tourDurationSec || 130.0) * 1.5
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(detectIsMobile())
+    window.addEventListener('resize', onResize, { passive: true })
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+
+  const fmtTime = (sec: number) => {
+    const s = Math.max(0, Math.floor(sec))
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+  }
+
+  // Zero-re-render DOM updater called from CameraController.useFrame during Auto Tour
+  const updateTourDom = useMemo(
+    () => (p: number) => {
+      if (scrubberRef.current) {
+        scrubberRef.current.value = p.toFixed(4)
+        scrubberRef.current.style.setProperty('--tour-pct', `${(p * 100).toFixed(2)}%`)
+      }
+      const curSec = Math.floor(p * tourDurSec)
+      if (timeLabelRef.current && curSec !== lastSecRef.current) {
+        lastSecRef.current = curSec
+        timeLabelRef.current.textContent = fmtTime(curSec)
+      }
+    },
+    [tourDurSec]
+  )
 
   useEffect(() => {
     const onFsChange = () => {
@@ -1228,12 +1636,6 @@ export const PremiumWalkthrough: React.FC = () => {
     if (first) selectViewpoint(first)
   }
 
-  const fmtTime = (sec: number) => {
-    const s = Math.max(0, Math.floor(sec))
-    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
-  }
-
-  const tourDurSec = (meta?.tourDurationSec || 130.0) * 1.5
   const flatRooms = meta && activeGroup !== 'core' ? meta.viewpoints.filter((v) => v.group === activeGroup) : []
 
   const toggleTour = () => {
@@ -1278,17 +1680,26 @@ export const PremiumWalkthrough: React.FC = () => {
       <ViewerErrorBoundary>
         <Canvas
           shadows
-          dpr={[1, 2]}
+          dpr={isMobile ? [1, 1.35] : [1, 2]}
           camera={{ position: [0, 1.56, 2.24], fov: 62, near: 0.08, far: 260 }}
           gl={{
             antialias: true,
+            stencil: false,
             toneMapping: THREE.ACESFilmicToneMapping,
             toneMappingExposure: MOODS[mood].exposure,
             powerPreference: 'high-performance',
           }}
         >
           <Suspense fallback={null}>
-            <LightingRig mood={mood} meta={meta} showCeiling={showCeiling} yOffset={yOffset} />
+            <LightingRig
+              mood={mood}
+              meta={meta}
+              showCeiling={showCeiling}
+              yOffset={yOffset}
+              viewScope={viewScope}
+              isMobile={isMobile}
+              activeGroup={activeGroup}
+            />
             <LuxuryFirstFloorModel
               showCeiling={showCeiling}
               emissiveMult={MOODS[mood].emissiveMult}
@@ -1298,6 +1709,7 @@ export const PremiumWalkthrough: React.FC = () => {
               onHoverFloor={setHoveredFloor}
               onSelectFloor={selectFloor}
               evening={mood === 'evening'}
+              isMobile={isMobile}
             />
             {viewScope === 'floor' && !showCeiling && (
               <FloorPlanBadges
@@ -1313,34 +1725,36 @@ export const PremiumWalkthrough: React.FC = () => {
               meta={meta}
               navMode={navMode}
               tourPlaying={tourPlaying}
-              tourProgress={tourProgress}
+              tourProgressRef={tourProgressRef}
               tourSpeed={tourSpeed}
-              onTourProgress={setTourProgress}
+              onTourFrameDom={updateTourDom}
               onTourStopChange={setTourStop}
               flyTarget={flyTarget}
               onFlyDone={() => setFlyTarget(null)}
               walkMoveRef={walkMoveRef}
               yOffset={yOffset}
+              isMobile={isMobile}
             />
           </Suspense>
         </Canvas>
       </ViewerErrorBoundary>
 
-      <LoadingScreen />
+      <LoadingScreen metaReady={Boolean(meta)} />
 
       {/* Pure Fullscreen Exit Pill (only control visible in Fullscreen / Cinema mode!) */}
       {isFullscreen && (
         <>
           <button
             onClick={exitFullscreen}
-            className="fixed right-3 top-3 z-40 flex items-center gap-1.5 rounded-full border border-white/20 bg-zinc-950/55 px-3 py-1.5 text-xs font-medium text-white/90 backdrop-blur-md transition hover:bg-zinc-900/85"
+            style={{ top: 'max(0.75rem, env(safe-area-inset-top))', right: 'max(0.75rem, env(safe-area-inset-right))' }}
+            className="fixed z-40 flex h-9 items-center gap-1.5 rounded-full border border-white/20 bg-zinc-950/60 px-3.5 text-xs font-medium text-white/95 backdrop-blur-md transition hover:bg-zinc-900/85 active:scale-95"
             title="Exit Fullscreen"
           >
             <Minimize2 className="h-3.5 w-3.5 text-amber-300" />
             <span>Exit</span>
           </button>
           {rotateHint && (
-            <div className="pointer-events-none fixed left-1/2 top-1/2 z-40 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-2xl border border-amber-300/40 bg-zinc-950/85 px-4 py-2.5 text-xs text-amber-100 shadow-2xl backdrop-blur-xl">
+            <div className="pointer-events-none fixed left-1/2 top-1/2 z-40 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-2xl border border-amber-300/40 bg-zinc-950/88 px-4 py-2.5 text-xs text-amber-100 shadow-2xl backdrop-blur-md">
               <RotateCw className="h-4 w-4 animate-spin text-amber-300" />
               <span>Rotate phone sideways for full landscape view</span>
             </div>
@@ -1348,9 +1762,15 @@ export const PremiumWalkthrough: React.FC = () => {
         </>
       )}
 
-      {/* Compact Top-Right Floating Controls (no heavy title bar, tiny footprint on mobile!) */}
+      {/* Compact Top-Right Floating Controls (safe-area aware, tiny footprint on mobile!) */}
       {!isFullscreen && (
-        <header className="pointer-events-none fixed right-2 top-2 z-20 flex items-center gap-1 sm:right-4 sm:top-4 sm:gap-2">
+        <header
+          style={{
+            top: 'max(0.5rem, env(safe-area-inset-top))',
+            right: 'max(0.5rem, env(safe-area-inset-right))',
+          }}
+          className="pointer-events-none fixed z-20 flex items-center gap-1.5 sm:gap-2"
+        >
           {/* Mobile: single compact Mood cycler button (saves 2 icon slots!) */}
           <button
             onClick={() =>
@@ -1548,10 +1968,17 @@ export const PremiumWalkthrough: React.FC = () => {
         </div>
       )}
 
-      {/* Bottom Dock: Extra-Slim on Mobile, Full Bar on Desktop (hidden in Fullscreen!) */}
+      {/* Bottom Dock: Safe-Area Aware, Extra-Slim on Mobile, Full Bar on Desktop */}
       {!isFullscreen && (
-        <footer className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex flex-col p-1.5 sm:p-4">
-          <div className="pointer-events-auto mx-auto flex w-full max-w-6xl flex-col gap-1 rounded-xl border border-white/10 bg-zinc-950/80 p-1 backdrop-blur-xl shadow-2xl sm:gap-1.5 sm:rounded-2xl sm:p-2.5">
+        <footer
+          style={{
+            paddingBottom: 'max(0.375rem, env(safe-area-inset-bottom))',
+            paddingLeft: 'max(0.375rem, env(safe-area-inset-left))',
+            paddingRight: 'max(0.375rem, env(safe-area-inset-right))',
+          }}
+          className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex flex-col sm:p-4"
+        >
+          <div className="pointer-events-auto mx-auto flex w-full max-w-6xl flex-col gap-1.5 rounded-2xl border border-white/12 bg-zinc-950/82 p-1.5 shadow-2xl backdrop-blur-md sm:rounded-2xl sm:p-2.5 sm:backdrop-blur-xl">
             {/* Collapsible Flat & Room Selectors */}
             {drawerOpen && meta && (
               <>
@@ -1643,36 +2070,39 @@ export const PremiumWalkthrough: React.FC = () => {
               </>
             )}
 
-            {/* Ultra-Slim Playback Bar */}
-            <div className="flex items-center gap-1.5 px-0.5 sm:gap-2.5">
+            {/* Ultra-Slim Playback Bar (zero-re-render ref-driven scrubber!) */}
+            <div className="flex items-center gap-2 px-0.5 sm:gap-2.5">
               <button
                 onClick={toggleTour}
-                className="flex h-7 shrink-0 items-center gap-1 rounded-lg bg-amber-300 px-2 text-[10px] font-semibold text-zinc-950 transition hover:bg-amber-200 sm:h-8 sm:gap-1.5 sm:px-3 sm:text-xs"
+                className="flex h-8 shrink-0 items-center gap-1 rounded-xl bg-amber-300 px-2.5 text-[11px] font-semibold text-zinc-950 shadow-sm transition hover:bg-amber-200 active:scale-95 sm:h-8 sm:gap-1.5 sm:px-3 sm:text-xs"
               >
                 {tourPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
                 <span className="hidden sm:inline">{tourPlaying ? 'Pause' : 'Tour'}</span>
               </button>
 
               <input
+                ref={scrubberRef}
                 type="range"
                 min={0}
                 max={1}
                 step={0.001}
-                value={tourProgress}
+                defaultValue={0}
                 onChange={(e) => {
-                  setTourProgress(parseFloat(e.target.value))
+                  const val = parseFloat(e.target.value)
+                  tourProgressRef.current = val
+                  updateTourDom(val)
                   if (!tourPlaying) {
                     setShowCeiling(true)
                     setNavMode('orbit')
                     setTourPlaying(true)
                   }
                 }}
-                className="h-1 flex-1 cursor-pointer appearance-none rounded-full bg-zinc-700 accent-amber-300"
+                className="tour-slider flex-1"
               />
 
-              <span className="shrink-0 font-mono text-[9px] text-zinc-400 sm:text-[10px]">
-                {fmtTime(tourProgress * tourDurSec)}
-                <span className="hidden sm:inline"> / {fmtTime(tourDurSec)}</span>
+              <span className="shrink-0 font-mono text-[10px] tabular-nums text-zinc-300 sm:text-[10px]">
+                <span ref={timeLabelRef}>0:00</span>
+                <span className="hidden text-zinc-500 sm:inline"> / {fmtTime(tourDurSec)}</span>
               </span>
 
               <button
@@ -1687,17 +2117,19 @@ export const PremiumWalkthrough: React.FC = () => {
 
               <button
                 onClick={() => setDrawerOpen((o) => !o)}
-                className="flex h-7 shrink-0 items-center gap-0.5 rounded-lg border border-white/10 bg-white/5 px-2 text-[10px] font-medium text-zinc-200 hover:text-white sm:h-8 sm:gap-1 sm:px-2.5 sm:text-[11px]"
+                className="flex h-8 shrink-0 items-center gap-1 rounded-xl border border-white/12 bg-white/5 px-2.5 text-[11px] font-medium text-zinc-200 transition hover:text-white active:scale-95 sm:h-8 sm:px-2.5 sm:text-[11px]"
                 title={drawerOpen ? 'Hide Flats & Rooms' : 'Show Flats & Rooms'}
               >
                 <span>Rooms</span>
-                {drawerOpen ? <ChevronDown className="h-3 w-3 sm:h-3.5 sm:w-3.5" /> : <ChevronUp className="h-3 w-3 sm:h-3.5 sm:w-3.5" />}
+                {drawerOpen ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronUp className="h-3.5 w-3.5" />}
               </button>
 
               <button
                 onClick={() => {
                   setTourPlaying(false)
-                  setTourProgress(0)
+                  tourProgressRef.current = 0
+                  lastSecRef.current = -1
+                  updateTourDom(0)
                   setActiveGroup('core')
                   const lobby = meta?.viewpoints.find((v) => v.id === 'lobby')
                   if (lobby) selectViewpoint(lobby)

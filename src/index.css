@@ -9,6 +9,8 @@
     margin: 0;
     padding: 0;
     overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     background-color: #09090b;
   }
@@ -16,6 +18,176 @@
 
 .font-mono-tech {
   font-family: 'JetBrains Mono', monospace;
+}
+
+/* Hide scrollbars cleanly for mobile horizontal chip rails */
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* Custom sleek gold tour scrubber with comfortable mobile touch target */
+.tour-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 24px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+}
+.tour-slider:focus {
+  outline: none;
+}
+.tour-slider::-webkit-slider-runnable-track {
+  height: 3.5px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    #fcd34d var(--tour-pct, 0%),
+    rgba(255, 255, 255, 0.16) var(--tour-pct, 0%)
+  );
+}
+.tour-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5.25px;
+  border-radius: 9999px;
+  background: #fde68a;
+  border: 2px solid #18181b;
+  box-shadow: 0 0 10px rgba(252, 211, 77, 0.55);
+  transition: transform 120ms ease;
+}
+.tour-slider:active::-webkit-slider-thumb {
+  transform: scale(1.22);
+}
+.tour-slider::-moz-range-track {
+  height: 3.5px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.16);
+}
+.tour-slider::-moz-range-progress {
+  height: 3.5px;
+  border-radius: 9999px;
+  background: #fcd34d;
+}
+.tour-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #fde68a;
+  border: 2px solid #18181b;
+  box-shadow: 0 0 10px rgba(252, 211, 77, 0.55);
+}
+
+/* Blueprint Preloader Keyframe Animations (GPU-only transform/opacity/stroke) */
+.blueprint-grid {
+  background-image:
+    linear-gradient(to right, rgba(252, 211, 77, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(252, 211, 77, 0.055) 1px, transparent 1px),
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 64px 64px, 64px 64px, 16px 16px, 16px 16px;
+}
+
+@keyframes bp-draw {
+  0% {
+    stroke-dashoffset: var(--len, 800);
+    opacity: 0.18;
+  }
+  12% {
+    opacity: 1;
+  }
+  70% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.92;
+  }
+}
+
+@keyframes bp-pulse-ring {
+  0%, 100% {
+    transform: scale(0.95);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.85;
+  }
+}
+
+@keyframes bp-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes bp-scan {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.65;
+  }
+  80% {
+    opacity: 0.4;
+  }
+  100% {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+
+.bp-line {
+  stroke-dasharray: var(--len, 800);
+  stroke-dashoffset: var(--len, 800);
+  animation: bp-draw 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.bp-delay-1 { animation-delay: 0.15s; }
+.bp-delay-2 { animation-delay: 0.35s; }
+.bp-delay-3 { animation-delay: 0.55s; }
+.bp-delay-4 { animation-delay: 0.75s; }
+
+.bp-shimmer-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 42%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+  animation: bp-shimmer 1.6s ease-in-out infinite;
+}
+
+.bp-scan-line {
+  animation: bp-scan 3.4s ease-in-out infinite;
+}
+
+.bp-compass-ring {
+  transform-origin: 160px 140px;
+  animation: bp-pulse-ring 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bp-line,
+  .bp-shimmer-bar::after,
+  .bp-scan-line,
+  .bp-compass-ring {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+    opacity: 1 !important;
+  }
 }
 
 /* Custom sleek scrollbars for side panel */

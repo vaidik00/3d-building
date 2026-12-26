@@ -1,0 +1,106 @@
+{
+  "panoramas": [
+    {
+      "id": "lobby",
+      "label": "Arrival Lobby",
+      "subtitle": "Lift Core \u00b7 Marble & Oak Slats",
+      "url": "./panos/pano_lobby.jpg"
+    },
+    {
+      "id": "101_living",
+      "label": "Flat 101 \u00b7 Living",
+      "subtitle": "Scandinavian \u00b7 Pale Oak & Sage",
+      "url": "./panos/pano_101_living.jpg"
+    },
+    {
+      "id": "101_kitchen",
+      "label": "Flat 101 \u00b7 Kitchen",
+      "subtitle": "Scandinavian \u00b7 Dining & Balcony",
+      "url": "./panos/pano_101_kitchen.jpg"
+    },
+    {
+      "id": "101_bed1",
+      "label": "Flat 101 \u00b7 Bedroom 1",
+      "subtitle": "Scandinavian \u00b7 Master Suite",
+      "url": "./panos/pano_101_bed1.jpg"
+    },
+    {
+      "id": "101_bed2",
+      "label": "Flat 101 \u00b7 Bedroom 2",
+      "subtitle": "Scandinavian \u00b7 Guest Bedroom",
+      "url": "./panos/pano_101_bed2.jpg"
+    },
+    {
+      "id": "104_living",
+      "label": "Flat 104 \u00b7 Living",
+      "subtitle": "Luxury \u00b7 Calacatta Marble & Teal",
+      "url": "./panos/pano_104_living.jpg"
+    },
+    {
+      "id": "104_kitchen",
+      "label": "Flat 104 \u00b7 Kitchen",
+      "subtitle": "Luxury \u00b7 Walnut & Marble Counter",
+      "url": "./panos/pano_104_kitchen.jpg"
+    },
+    {
+      "id": "104_bed1",
+      "label": "Flat 104 \u00b7 Bedroom 1",
+      "subtitle": "Luxury \u00b7 Master Suite",
+      "url": "./panos/pano_104_bed1.jpg"
+    },
+    {
+      "id": "104_bed2",
+      "label": "Flat 104 \u00b7 Bedroom 2",
+      "subtitle": "Luxury \u00b7 Guest Bedroom",
+      "url": "./panos/pano_104_bed2.jpg"
+    },
+    {
+      "id": "102_living",
+      "label": "Flat 102 \u00b7 Living",
+      "subtitle": "Traditional \u00b7 Teak, Terracotta & Gold",
+      "url": "./panos/pano_102_living.jpg"
+    },
+    {
+      "id": "102_kitchen",
+      "label": "Flat 102 \u00b7 Kitchen",
+      "subtitle": "Traditional \u00b7 Counter & Balcony",
+      "url": "./panos/pano_102_kitchen.jpg"
+    },
+    {
+      "id": "102_bed1",
+      "label": "Flat 102 \u00b7 Bedroom 1",
+      "subtitle": "Traditional \u00b7 Master Suite",
+      "url": "./panos/pano_102_bed1.jpg"
+    },
+    {
+      "id": "102_bed2",
+      "label": "Flat 102 \u00b7 Bedroom 2",
+      "subtitle": "Traditional \u00b7 Guest Bedroom",
+      "url": "./panos/pano_102_bed2.jpg"
+    },
+    {
+      "id": "103_living",
+      "label": "Flat 103 \u00b7 Living",
+      "subtitle": "Modern \u00b7 Slate & Burnt Orange",
+      "url": "./panos/pano_103_living.jpg"
+    },
+    {
+      "id": "103_kitchen",
+      "label": "Flat 103 \u00b7 Kitchen",
+      "subtitle": "Modern \u00b7 Counter & Balcony",
+      "url": "./panos/pano_103_kitchen.jpg"
+    },
+    {
+      "id": "103_bed1",
+      "label": "Flat 103 \u00b7 Bedroom 1",
+      "subtitle": "Modern \u00b7 Master Suite",
+      "url": "./panos/pano_103_bed1.jpg"
+    },
+    {
+      "id": "103_bed2",
+      "label": "Flat 103 \u00b7 Bedroom 2",
+      "subtitle": "Modern \u00b7 Guest Bedroom",
+      "url": "./panos/pano_103_bed2.jpg"
+    }
+  ]
+}

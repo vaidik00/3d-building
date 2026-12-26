@@ -85,16 +85,15 @@ const NEIGHBOR_HOUSES = [
 ]
 
 // -----------------------------------------------------------------------------
-// TREE & PALM COMPONENTS (curved arched palm fronds & layered organic canopies)
+// TREE & PALM COMPONENTS (single shared animation loop for silky mobile FPS!)
 // -----------------------------------------------------------------------------
-const BroadTree: React.FC<{ spec: TreeSpec; evening: boolean }> = ({ spec, evening }) => {
-  const crownRef = useRef<THREE.Group>(null)
-  useFrame(({ clock }) => {
-    if (crownRef.current) {
-      crownRef.current.rotation.z = Math.sin(clock.elapsedTime * 0.72 + spec.rot * 3) * 0.014
-    }
-  })
-
+const BroadTree: React.FC<{
+  spec: TreeSpec
+  evening: boolean
+  isMobile: boolean
+  registerSway: (el: THREE.Group | null, idx: number) => void
+  idx: number
+}> = React.memo(({ spec, evening, isMobile, registerSway, idx }) => {
   const baseY = -3.0
   const trunkH = 4.4 * spec.scale
   const leafDark = evening ? '#17291b' : spec.tint
@@ -103,69 +102,68 @@ const BroadTree: React.FC<{ spec: TreeSpec; evening: boolean }> = ({ spec, eveni
 
   return (
     <group position={[spec.x, baseY, spec.z]} rotation={[0, spec.rot, 0]}>
-      <mesh position={[0, trunkH / 2, 0]} castShadow>
-        <cylinderGeometry args={[0.14 * spec.scale, 0.28 * spec.scale, trunkH, 7]} />
+      <mesh position={[0, trunkH / 2, 0]} castShadow={!isMobile}>
+        <cylinderGeometry args={[0.14 * spec.scale, 0.28 * spec.scale, trunkH, 6]} />
         <meshStandardMaterial color={evening ? '#281e16' : '#5e442f'} roughness={0.94} />
       </mesh>
-      <group ref={crownRef} position={[0, trunkH, 0]}>
-        <mesh position={[0, 0.9 * spec.scale, 0]} castShadow>
-          <dodecahedronGeometry args={[2.0 * spec.scale, 1]} />
+      <group ref={(el) => registerSway(el, idx)} position={[0, trunkH, 0]}>
+        <mesh position={[0, 0.9 * spec.scale, 0]} castShadow={!isMobile}>
+          <dodecahedronGeometry args={[2.0 * spec.scale, isMobile ? 0 : 1]} />
           <meshStandardMaterial color={leafDark} roughness={0.88} />
         </mesh>
         <mesh position={[1.15 * spec.scale, 0.45 * spec.scale, 0.65 * spec.scale]}>
-          <dodecahedronGeometry args={[1.4 * spec.scale, 1]} />
+          <dodecahedronGeometry args={[1.4 * spec.scale, 0]} />
           <meshStandardMaterial color={leafMid} roughness={0.86} />
         </mesh>
         <mesh position={[-1.05 * spec.scale, 0.52 * spec.scale, -0.62 * spec.scale]}>
-          <dodecahedronGeometry args={[1.5 * spec.scale, 1]} />
+          <dodecahedronGeometry args={[1.5 * spec.scale, 0]} />
           <meshStandardMaterial color={leafDark} roughness={0.9} />
         </mesh>
         <mesh position={[0.15 * spec.scale, 1.95 * spec.scale, -0.35 * spec.scale]}>
-          <dodecahedronGeometry args={[1.3 * spec.scale, 1]} />
+          <dodecahedronGeometry args={[1.3 * spec.scale, 0]} />
           <meshStandardMaterial color={leafSun} roughness={0.84} />
         </mesh>
-        <mesh position={[-0.6 * spec.scale, 1.45 * spec.scale, 0.95 * spec.scale]}>
-          <dodecahedronGeometry args={[1.1 * spec.scale, 1]} />
-          <meshStandardMaterial color={leafSun} roughness={0.85} />
-        </mesh>
+        {!isMobile && (
+          <mesh position={[-0.6 * spec.scale, 1.45 * spec.scale, 0.95 * spec.scale]}>
+            <dodecahedronGeometry args={[1.1 * spec.scale, 0]} />
+            <meshStandardMaterial color={leafSun} roughness={0.85} />
+          </mesh>
+        )}
       </group>
     </group>
   )
-}
+})
 
-const PalmTree: React.FC<{ spec: TreeSpec; evening: boolean }> = ({ spec, evening }) => {
-  const frondsRef = useRef<THREE.Group>(null)
-  useFrame(({ clock }) => {
-    if (frondsRef.current) {
-      frondsRef.current.rotation.z = Math.sin(clock.elapsedTime * 0.85 + spec.rot * 2.5) * 0.024
-      frondsRef.current.rotation.x = Math.cos(clock.elapsedTime * 0.62 + spec.rot) * 0.016
-    }
-  })
-
+const PalmTree: React.FC<{
+  spec: TreeSpec
+  evening: boolean
+  isMobile: boolean
+  registerSway: (el: THREE.Group | null, idx: number) => void
+  idx: number
+}> = React.memo(({ spec, evening, isMobile, registerSway, idx }) => {
   const baseY = -3.0
   const trunkH = 6.4 * spec.scale
   const frondColor = evening ? '#1a301d' : spec.tint
   const frondTip = evening ? '#162719' : '#4f8543'
+  const frondCount = isMobile ? 7 : 9
 
   return (
     <group position={[spec.x, baseY, spec.z]} rotation={[0, spec.rot, 0]}>
       {/* Slightly curved coastal coconut trunk */}
-      <mesh position={[0.14 * spec.scale, trunkH / 2, 0.08 * spec.scale]} castShadow rotation={[0.03, 0, -0.05]}>
-        <cylinderGeometry args={[0.09 * spec.scale, 0.21 * spec.scale, trunkH, 7]} />
+      <mesh position={[0.14 * spec.scale, trunkH / 2, 0.08 * spec.scale]} castShadow={!isMobile} rotation={[0.03, 0, -0.05]}>
+        <cylinderGeometry args={[0.09 * spec.scale, 0.21 * spec.scale, trunkH, 6]} />
         <meshStandardMaterial color={evening ? '#2e241b' : '#6f553e'} roughness={0.94} />
       </mesh>
-      <group ref={frondsRef} position={[0.28 * spec.scale, trunkH, 0.16 * spec.scale]}>
-        {Array.from({ length: 9 }, (_, i) => {
-          const ang = (i / 9) * Math.PI * 2
+      <group ref={(el) => registerSway(el, idx)} position={[0.28 * spec.scale, trunkH, 0.16 * spec.scale]}>
+        {Array.from({ length: frondCount }, (_, i) => {
+          const ang = (i / frondCount) * Math.PI * 2
           const lift = i % 3 === 0 ? 0.28 : i % 3 === 1 ? 0.06 : -0.14
           return (
             <group key={i} rotation={[0, ang, lift]}>
-              {/* Inner ascending frond segment */}
               <mesh position={[0.92 * spec.scale, 0.18 * spec.scale, 0]} rotation={[0, 0, 0.14]}>
                 <boxGeometry args={[1.9 * spec.scale, 0.045 * spec.scale, 0.44 * spec.scale]} />
                 <meshStandardMaterial color={frondColor} roughness={0.8} />
               </mesh>
-              {/* Outer drooping tapered frond segment */}
               <mesh position={[2.22 * spec.scale, -0.18 * spec.scale, 0]} rotation={[0, 0, -0.52]}>
                 <boxGeometry args={[1.5 * spec.scale, 0.035 * spec.scale, 0.30 * spec.scale]} />
                 <meshStandardMaterial color={frondTip} roughness={0.78} />
@@ -176,12 +174,12 @@ const PalmTree: React.FC<{ spec: TreeSpec; evening: boolean }> = ({ spec, evenin
       </group>
     </group>
   )
-}
+})
 
 // -----------------------------------------------------------------------------
 // NIDHI SHELTERS GOPIPURA (Large 4-storey cream apartment building to the North)
 // -----------------------------------------------------------------------------
-const NidhiShelters: React.FC<{ evening: boolean }> = ({ evening }) => {
+const NidhiShelters: React.FC<{ evening: boolean; isMobile: boolean }> = React.memo(({ evening, isMobile }) => {
   const baseY = -3.0
   const w = 26.5
   const d = 17.5
@@ -195,7 +193,7 @@ const NidhiShelters: React.FC<{ evening: boolean }> = ({ evening }) => {
   return (
     <group name="NidhiSheltersGopipura" position={[-1.0, baseY, -25.8]}>
       {/* Main 4-storey cream apartment block */}
-      <mesh position={[0, h / 2, 0]} castShadow receiveShadow>
+      <mesh position={[0, h / 2, 0]} castShadow={!isMobile} receiveShadow={!isMobile}>
         <boxGeometry args={[w, h, d]} />
         <meshStandardMaterial color={wallCol} roughness={0.88} />
       </mesh>
@@ -217,7 +215,7 @@ const NidhiShelters: React.FC<{ evening: boolean }> = ({ evening }) => {
         <meshStandardMaterial color={trimCol} roughness={0.86} />
       </mesh>
       {/* Central lift/staircase headroom tower on roof (visible in satellite photo!) */}
-      <mesh position={[0.4, h + 1.85, 0.6]} castShadow>
+      <mesh position={[0.4, h + 1.85, 0.6]} castShadow={!isMobile}>
         <boxGeometry args={[5.4, 3.7, 5.2]} />
         <meshStandardMaterial color={wallCol} roughness={0.86} />
       </mesh>
@@ -251,12 +249,12 @@ const NidhiShelters: React.FC<{ evening: boolean }> = ({ evening }) => {
       )}
     </group>
   )
-}
+})
 
 // -----------------------------------------------------------------------------
 // WESTERN RAILWAY CORRIDOR (3 tracks + sleepers + OHE masts + 2 animated trains)
 // -----------------------------------------------------------------------------
-const RailwayCorridor: React.FC<{ evening: boolean }> = ({ evening }) => {
+const RailwayCorridor: React.FC<{ evening: boolean; isMobile: boolean }> = React.memo(({ evening, isMobile }) => {
   const trainNorthRef = useRef<THREE.Group>(null)
   const trainSouthRef = useRef<THREE.Group>(null)
 
@@ -369,7 +367,7 @@ const RailwayCorridor: React.FC<{ evening: boolean }> = ({ evening }) => {
       <group ref={trainNorthRef} position={[4.8, 0.24, 0]}>
         {Array.from({ length: 5 }, (_, i) => (
           <group key={i} position={[0, 1.8, (i - 2) * 14.4]}>
-            <mesh castShadow>
+            <mesh castShadow={!isMobile}>
               <boxGeometry args={[3.05, 3.3, 13.8]} />
               <meshStandardMaterial color={evening ? '#3c3832' : i === 0 ? '#a85a38' : '#d8ccb2'} roughness={0.55} />
             </mesh>
@@ -396,7 +394,7 @@ const RailwayCorridor: React.FC<{ evening: boolean }> = ({ evening }) => {
       <group ref={trainSouthRef} position={[0, 0.24, -12]}>
         {Array.from({ length: 4 }, (_, i) => (
           <group key={i} position={[0, 1.8, (i - 1.5) * 14.4]}>
-            <mesh castShadow>
+            <mesh castShadow={!isMobile}>
               <boxGeometry args={[3.05, 3.3, 13.8]} />
               <meshStandardMaterial color={evening ? '#363a42' : '#e4e8ec'} roughness={0.48} />
             </mesh>
@@ -418,7 +416,7 @@ const RailwayCorridor: React.FC<{ evening: boolean }> = ({ evening }) => {
       </group>
     </group>
   )
-}
+})
 
 // -----------------------------------------------------------------------------
 // PARKED CAR (matching the 2 white/silver cars along the NE lane in satellite photo)
@@ -453,8 +451,36 @@ const ParkedCar: React.FC<{ x: number; z: number; color: string; evening: boolea
 // -----------------------------------------------------------------------------
 // MAIN SURROUNDINGS COMPONENT
 // -----------------------------------------------------------------------------
-export const Surroundings: React.FC<{ mood: Mood }> = ({ mood }) => {
+export const Surroundings: React.FC<{ mood: Mood; isMobile?: boolean }> = React.memo(({ mood, isMobile = false }) => {
   const evening = mood === 'evening'
+  const swayRefs = useRef<Array<THREE.Group | null>>([])
+  const registerSway = useMemo(
+    () => (el: THREE.Group | null, idx: number) => {
+      swayRefs.current[idx] = el
+    },
+    []
+  )
+
+  // Single batched wind sway loop for all trees (replaces 33 separate useFrame hooks!)
+  const swayTickRef = useRef(0)
+  useFrame(({ clock }) => {
+    if (isMobile) {
+      swayTickRef.current = (swayTickRef.current + 1) & 1
+      if (swayTickRef.current !== 0) return
+    }
+    const t = clock.elapsedTime
+    for (let i = 0; i < TREES.length; i++) {
+      const grp = swayRefs.current[i]
+      if (!grp) continue
+      const spec = TREES[i]
+      if (spec.kind === 'palm') {
+        grp.rotation.z = Math.sin(t * 0.85 + spec.rot * 2.5) * 0.022
+        grp.rotation.x = Math.cos(t * 0.62 + spec.rot) * 0.014
+      } else {
+        grp.rotation.z = Math.sin(t * 0.72 + spec.rot * 3) * 0.012
+      }
+    }
+  })
 
   // Realistic Malyan coastal sandy-earth + scrub grass ground texture
   const groundTex = useMemo(() => {
@@ -547,10 +573,10 @@ export const Surroundings: React.FC<{ mood: Mood }> = ({ mood }) => {
       )}
 
       {/* Nidhi Shelters Gopipura (real 4-storey apartment directly North) */}
-      <NidhiShelters evening={evening} />
+      <NidhiShelters evening={evening} isMobile={isMobile} />
 
       {/* Western Railway multi-track corridor with OHE gantries & passing trains */}
-      <RailwayCorridor evening={evening} />
+      <RailwayCorridor evening={evening} isMobile={isMobile} />
 
       {/* Two parked white/silver cars on the NE access lane */}
       <ParkedCar x={18.8} z={-13.2} color="#eceef0" evening={evening} rot={0.04} />
@@ -559,7 +585,7 @@ export const Surroundings: React.FC<{ mood: Mood }> = ({ mood }) => {
       {/* Neighboring Dahanu houses around East, South, and Far West */}
       {NEIGHBOR_HOUSES.map((nh, i) => (
         <group key={i} position={[nh.x, -3.0, nh.z]}>
-          <mesh position={[0, nh.h / 2, 0]} castShadow receiveShadow>
+          <mesh position={[0, nh.h / 2, 0]} castShadow={!isMobile} receiveShadow={!isMobile}>
             <boxGeometry args={[nh.w, nh.h, nh.d]} />
             <meshStandardMaterial color={evening ? '#36322d' : nh.wall} roughness={0.88} />
           </mesh>
@@ -568,7 +594,7 @@ export const Surroundings: React.FC<{ mood: Mood }> = ({ mood }) => {
               position={[0, nh.h + 0.95, 0]}
               rotation={[0, Math.PI / 4, 0]}
               scale={[nh.w / 10, 1, nh.d / 10]}
-              castShadow
+              castShadow={!isMobile}
             >
               <coneGeometry args={[7.2, 2.1, 4]} />
               <meshStandardMaterial color={evening ? '#2e241f' : nh.roof} roughness={0.86} />
@@ -585,11 +611,11 @@ export const Surroundings: React.FC<{ mood: Mood }> = ({ mood }) => {
       {/* Tropical broadleaf trees & coconut palms matching satellite layout */}
       {TREES.map((tr, i) =>
         tr.kind === 'palm' ? (
-          <PalmTree key={i} spec={tr} evening={evening} />
+          <PalmTree key={i} idx={i} spec={tr} evening={evening} isMobile={isMobile} registerSway={registerSway} />
         ) : (
-          <BroadTree key={i} spec={tr} evening={evening} />
+          <BroadTree key={i} idx={i} spec={tr} evening={evening} isMobile={isMobile} registerSway={registerSway} />
         )
       )}
     </group>
   )
-}
+})

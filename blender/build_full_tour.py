@@ -69,7 +69,7 @@ WALLS_WEST = [
 OPEN_W = {'W1': 2.40, 'W2': 2.40, 'W4': 2.10, 'W5': 0.60, 'W6': 1.50, 'D1': 0.90, 'D2': 0.75, 'O': 1.00, 'L': 1.00}
 OPENINGS_WEST = [
     ('D1', 280, 295), ('D1', 323, 295), ('D2', 385, 295), ('D2', 304, 400),
-    ('D1', 463, 540), ('D1', 463, 585), ('D1', 343, 813), ('D1', 388, 865),
+    ('D1', 463, 540), ('D1', 463, 585), ('D1', 364, 835), ('D1', 388, 865),
     ('D2', 416, 775), ('D2', 455, 865), ('O', 364, 757),
 ]
 
@@ -193,15 +193,15 @@ def south_flat_tour(flat_no, style, east=False):
         wp(390, 752, 1.46,  248, 750, 1.12,  f"Flat {f} · Kitchen",       "Entering Kitchen", 0.9),
         wp(352, 742, 1.46,  234, 754, 1.10,  f"Flat {f} · Kitchen",       "Counter, Dining, Fridge & Balcony", 1.9),
         wp(274, 742, 1.46,  326, 768, 1.10,  f"Flat {f} · Dining",        "Dining Area & Upper Cabinets", 1.4),
-        # Clean route around west side of Dining Table (avoid fridge x=230..258 & dining x=296..340)
-        wp(270, 792, 1.46,  342, 810, 1.18,  f"Flat {f} · Kitchen",       "Walking to Bedroom 1", 0.8),
-        wp(342, 798, 1.46,  338, 868, 1.22,  f"Flat {f} · Bedroom 1",     "Bedroom 1 Entrance", 0.9),
+        # Return out through O (364, 757) into the 1.05m Inner Passage, then West into Bed 1 via D1 (364, 835)
+        wp(352, 748, 1.46,  390, 756, 1.20,  f"Flat {f} · Returning",     "Toward Inner Passage", 0.8),
+        wp(390, 756, 1.46,  390, 834, 1.20,  f"Flat {f} · Inner Passage", "Walking to Bedroom 1", 0.8),
+        wp(390, 835, 1.46,  330, 845, 1.20,  f"Flat {f} · Bedroom 1",     "Bedroom 1 Entrance", 0.9),
         wp(340, 848, 1.46,  265, 922, 1.12,  f"Flat {f} · Bedroom 1",     "Bed, Wardrobe & Corner Windows", 1.8),
         wp(335, 912, 1.46,  262, 928, 1.10,  f"Flat {f} · Bedroom 1",     "Bedroom 1 Overview", 1.4),
-        # Back out via D1 (343, 813) -> Kitchen -> Hallway (390, 775)
-        wp(342, 796, 1.46,  272, 788, 1.20,  f"Flat {f} · Returning",     "Back Through Kitchen", 0.8),
-        wp(270, 790, 1.46,  272, 742, 1.20,  f"Flat {f} · Returning",     "Passing Dining Area", 0.7),
-        wp(274, 742, 1.46,  364, 755, 1.20,  f"Flat {f} · Returning",     "Toward Inner Passage", 0.8),
+        # Back out via D1 (364, 835) into Inner Passage -> Common Bath 1
+        wp(340, 848, 1.46,  390, 835, 1.20,  f"Flat {f} · Returning",     "Exiting Bedroom 1", 0.8),
+        wp(390, 835, 1.46,  390, 775, 1.20,  f"Flat {f} · Inner Passage", "Toward Common Bath", 0.8),
         wp(390, 756, 1.46,  450, 750, 1.18,  f"Flat {f} · Common Bath",   "Entering Common Bath", 0.9),
         # East through D2 (416, 775) into Common Bath 1 (step clear of door leaf!)
         wp(454, 776, 1.44,  462, 718, 1.04,  f"Flat {f} · Common Bath",   "WC, Vanity & Frosted Window", 1.8),

@@ -312,26 +312,25 @@ def main():
                     "size": round(float(getattr(ld, "size", 1.0)), 2),
                 })
 
-    # Convert Text/Font objects to clean meshes so plaques & lift "1" export to GLB
+    # Convert Text/Font objects & apply all modifiers (WeightedNormal) in ONE batched pass (100x faster!)
     bpy.ops.object.select_all(action='DESELECT')
-    for o in list(bpy.data.objects):
-        if o.type == 'FONT':
+    batch_objs = [o for o in bpy.data.objects if o.type == 'FONT' or (o.type == 'MESH' and o.modifiers)]
+    if batch_objs:
+        for o in batch_objs:
             o.select_set(True)
-            bpy.context.view_layer.objects.active = o
-            bpy.ops.object.convert(target='MESH')
-            o.select_set(False)
+        bpy.context.view_layer.objects.active = batch_objs[0]
+        bpy.ops.object.convert(target='MESH')
+        bpy.ops.object.select_all(action='DESELECT')
 
-    # Apply WeightedNormal modifiers cleanly so flat beveled doors stay razor-flat in WebGL
+    # Bake world transforms onto all parented meshes (door leaves, panels, handles!) and unparent
+    # so selection-only glTF export & WebGL UVs preserve 100% exact door positions & swing angles!
+    bpy.context.view_layer.update()
     for o in list(bpy.data.objects):
-        if o.type == 'MESH' and o.modifiers:
-            bpy.ops.object.select_all(action='DESELECT')
-            o.select_set(True)
-            bpy.context.view_layer.objects.active = o
-            for mod in list(o.modifiers):
-                try:
-                    bpy.ops.object.modifier_apply(modifier=mod.name)
-                except Exception:
-                    pass
+        if o.type == 'MESH' and o.parent is not None:
+            mw = o.matrix_world.copy()
+            o.parent = None
+            o.matrix_world = mw
+    bpy.context.view_layer.update()
 
     # 3. Rebuild ALL materials as glTF-native Principled BSDF with embedded procedural PNGs
     mats = bpy.data.materials
@@ -460,7 +459,14 @@ def main():
         export_draco_mesh_compression_enable=False,
     )
 
-    # 6. Export hero viewpoints + walkthrough keys + lights in Three.js Y-up coords
+    # 6. Only write basic metadata JSON if missing (preserve full 115-stop tour from build_full_tour.py!)
+    if os.path.exists(META_PATH) and "--write-meta" not in __import__("sys").argv:
+        glb_mb = os.path.getsize(GLB_PATH) / (1024 * 1024)
+        print(f"[EXPORTED] {GLB_PATH} ({glb_mb:.2f} MB, {mesh_count} meshes)")
+        print(f"[META] Preserved existing {META_PATH}")
+        return
+
+    # Export hero viewpoints + walkthrough keys + lights in Three.js Y-up coords
     S = 43.2
     CX, CY = 527.0, 565.0
     def px_to_t(px, py, z):
