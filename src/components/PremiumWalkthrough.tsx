@@ -12,9 +12,11 @@ import {
 import * as THREE from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import {
+  Building2,
   Camera,
   ChevronDown,
   ChevronUp,
+  Compass,
   Eye,
   EyeOff,
   Footprints,
@@ -32,6 +34,8 @@ import {
   X,
 } from 'lucide-react'
 import { Surroundings } from './Surroundings'
+import { PanoramaViewer } from './PanoramaViewer'
+import { FloorHitVolume, TerraceRoof } from './BuildingExtras'
 
 // -----------------------------------------------------------------------------
 // TYPES & CONSTANTS
@@ -119,24 +123,25 @@ const MOODS: Record<
 > = {
   golden: {
     label: 'Golden Hour',
-    sunPos: [28, 16, 18],
+    // Real Dahanu (19.99°N, 72.75°E) late-afternoon Arabian Sea sun from West-Southwest!
+    sunPos: [-34, 14, 12],
     sunColor: '#ffe0b3',
     sunIntensity: 2.8,
     hemiSky: '#c7d9ed',
     hemiGround: '#b59d82',
-    hemiIntensity: 0.72,
-    envIntensity: 0.68,
+    hemiIntensity: 0.76,
+    envIntensity: 0.7,
     interiorMult: 1.0,
     emissiveMult: 1.85,
     exposure: 1.08,
     bg: '#c8d6e3',
-    skyTurbidity: 4.5,
-    skyRayleigh: 1.4,
-    fogColor: '#d9d8d0',
+    skyTurbidity: 4.8,
+    skyRayleigh: 1.5,
+    fogColor: '#d9d4c7',
   },
   day: {
     label: 'Bright Day',
-    sunPos: [18, 36, 14],
+    sunPos: [6, 38, 12],
     sunColor: '#fff9ef',
     sunIntensity: 3.1,
     hemiSky: '#d9ebff',
@@ -202,10 +207,27 @@ class ViewerErrorBoundary extends Component<
 const LuxuryFirstFloorModel: React.FC<{
   showCeiling: boolean
   emissiveMult: number
-}> = ({ showCeiling, emissiveMult }) => {
+  activeFloor: 1 | 2 | 3
+  viewScope: 'building' | 'floor' | 'room'
+  hoveredFloor: 1 | 2 | 3 | null
+  onHoverFloor: (f: 1 | 2 | 3 | null) => void
+  onSelectFloor: (f: 1 | 2 | 3) => void
+  evening: boolean
+}> = ({
+  showCeiling,
+  emissiveMult,
+  activeFloor,
+  viewScope,
+  hoveredFloor,
+  onHoverFloor,
+  onSelectFloor,
+  evening,
+}) => {
   const { scene } = useGLTF(MODEL_URL)
   const emissiveMatsRef = useRef<Array<{ mat: THREE.MeshStandardMaterial; base: number }>>([])
   const ceilingObjsRef = useRef<THREE.Object3D[]>([])
+  const extraFloorsRef = useRef<{ f2: THREE.Group; f3: THREE.Group } | null>(null)
+  const [upgraded, setUpgraded] = useState(false)
 
   useEffect(() => {
     const emList: Array<{ mat: THREE.MeshStandardMaterial; base: number }> = []
@@ -359,13 +381,22 @@ const LuxuryFirstFloorModel: React.FC<{
     // Collect emissive materials cleanly (after possible replacements)
     emissiveMatsRef.current = emList
     ceilingObjsRef.current = ceilList
+    // Clone upgraded typical floor for 2nd & 3rd floors (shares GPU geometries/textures — 0 extra download!)
+    if (!extraFloorsRef.current) {
+      extraFloorsRef.current = {
+        f2: scene.clone(true),
+        f3: scene.clone(true),
+      }
+    }
+    setUpgraded(true)
   }, [scene])
 
   useEffect(() => {
+    const keepCeil = viewScope === 'building' ? true : showCeiling
     for (const o of ceilingObjsRef.current) {
-      o.visible = showCeiling
+      o.visible = keepCeil
     }
-  }, [showCeiling])
+  }, [showCeiling, viewScope])
 
   useEffect(() => {
     for (const item of emissiveMatsRef.current) {
@@ -374,7 +405,56 @@ const LuxuryFirstFloorModel: React.FC<{
     }
   }, [emissiveMult])
 
-  return <primitive object={scene} />
+  const showF2 = viewScope === 'building' || activeFloor >= 2
+  const showF3 = viewScope === 'building' || activeFloor >= 3
+
+  // Hide ceiling on the currently inspected floor only when Cutaway is toggled
+  useEffect(() => {
+    if (!extraFloorsRef.current) return
+    const f2Ceil = viewScope === 'building' || activeFloor > 2 ? true : showCeiling
+    const f3Ceil = viewScope === 'building' ? true : showCeiling
+    extraFloorsRef.current.f2.traverse((o) => {
+      if (isCeilingObject(o.name)) o.visible = f2Ceil
+    })
+    extraFloorsRef.current.f3.traverse((o) => {
+      if (isCeilingObject(o.name)) o.visible = f3Ceil
+    })
+    if (activeFloor > 1) {
+      for (const o of ceilingObjsRef.current) o.visible = true
+    }
+  }, [activeFloor, showCeiling, viewScope, upgraded])
+
+  return (
+    <group name="UnifiedBuilding">
+      {/* 1st Floor (Flats 101–104) */}
+      <primitive object={scene} />
+
+      {/* 2nd Floor (Flats 201–204) */}
+      {extraFloorsRef.current && showF2 && (
+        <primitive object={extraFloorsRef.current.f2} position={[0, 3.0, 0]} />
+      )}
+
+      {/* 3rd Floor (Flats 301–304) */}
+      {extraFloorsRef.current && showF3 && (
+        <primitive object={extraFloorsRef.current.f3} position={[0, 6.0, 0]} />
+      )}
+
+      {/* Terrace Roof + Parapet + Stair Mumty + Lift Room + OHT */}
+      <TerraceRoof visible={viewScope === 'building'} evening={evening} />
+
+      {/* Clickable floor hit volumes in Building View (mouse & touchscreen!) */}
+      {viewScope === 'building' &&
+        ([1, 2, 3] as const).map((fl) => (
+          <FloorHitVolume
+            key={fl}
+            floor={fl}
+            hovered={hoveredFloor === fl}
+            onHover={onHoverFloor}
+            onSelect={onSelectFloor}
+          />
+        ))}
+    </group>
+  )
 }
 
 function replaceMaterialInScene(root: THREE.Object3D, matName: string, newMat: THREE.Material) {
@@ -401,6 +481,7 @@ const CameraController: React.FC<{
   flyTarget: Viewpoint | null
   onFlyDone: () => void
   walkMoveRef: React.MutableRefObject<{ fwd: number; right: number; sprint: boolean }>
+  yOffset: number
 }> = ({
   meta,
   navMode,
@@ -412,6 +493,7 @@ const CameraController: React.FC<{
   flyTarget,
   onFlyDone,
   walkMoveRef,
+  yOffset,
 }) => {
   const { camera, gl } = useThree()
   const controlsRef = useRef<OrbitControlsImpl | null>(null)
@@ -458,6 +540,7 @@ const CameraController: React.FC<{
       new THREE.Vector3(...b.pos),
       posEase
     )
+    pos.y += yOffset
     // Smooth look-ahead blend prevents sudden head snaps at turn points
     const tgtEase = u * u * (3 - 2 * u)
     const tgtAB = new THREE.Vector3().lerpVectors(
@@ -466,6 +549,7 @@ const CameraController: React.FC<{
       tgtEase
     )
     const tgt = tgtAB.lerp(new THREE.Vector3(...c.target), tgtEase * 0.22)
+    tgt.y += yOffset
     return { pos, tgt, stop: a }
   }
 
@@ -513,16 +597,17 @@ const CameraController: React.FC<{
     camera.getWorldDirection(dir)
     yawRef.current = Math.atan2(-dir.x, -dir.z)
     pitchRef.current = Math.asin(THREE.MathUtils.clamp(dir.y, -0.95, 0.95))
-    // Keep camera at realistic eye height if coming from high cutaway
-    if (camera.position.y > 2.4) {
-      camera.position.set(0, 1.56, 2.24)
+    // Keep camera at realistic eye height on the active floor if coming from high cutaway
+    const eyeY = 1.56 + yOffset
+    if (camera.position.y > eyeY + 0.9 || camera.position.y < yOffset + 0.6) {
+      camera.position.set(0, eyeY, 2.24)
       yawRef.current = Math.PI
       pitchRef.current = -0.04
     }
     const pCam = camera as THREE.PerspectiveCamera
     pCam.fov = 62
     pCam.updateProjectionMatrix()
-  }, [navMode, camera])
+  }, [navMode, camera, yOffset])
 
   // Mouse/touch drag-to-look & WASD keyboard listeners for Free Walk
   useEffect(() => {
@@ -649,10 +734,10 @@ const CameraController: React.FC<{
         const strafe = new THREE.Vector3(1, 0, 0).applyEuler(new THREE.Euler(0, yawRef.current, 0))
         camera.position.addScaledVector(forward, fwd * speed)
         camera.position.addScaledVector(strafe, right * speed)
-        // Soft floor bounding clamp so users stay inside the 1st-floor footprint
+        // Soft floor bounding clamp so users stay inside the active floor footprint
         camera.position.x = THREE.MathUtils.clamp(camera.position.x, -9.8, 9.8)
         camera.position.z = THREE.MathUtils.clamp(camera.position.z, -10.5, 10.2)
-        camera.position.y = 1.54
+        camera.position.y = 1.54 + yOffset
       }
     }
   })
@@ -662,10 +747,12 @@ const CameraController: React.FC<{
       ref={controlsRef}
       enabled={navMode === 'orbit' && !tourPlaying}
       enableDamping
-      dampingFactor={0.07}
-      maxPolarAngle={Math.PI * 0.56}
+      dampingFactor={0.055}
+      rotateSpeed={0.78}
+      zoomSpeed={0.9}
+      maxPolarAngle={Math.PI * 0.52}
       minDistance={0.8}
-      maxDistance={58}
+      maxDistance={64}
       target={[0, 1.4, -2.1]}
     />
   )
@@ -678,7 +765,8 @@ const LightingRig: React.FC<{
   mood: LightingMood
   meta: SceneMeta | null
   showCeiling: boolean
-}> = ({ mood, meta, showCeiling }) => {
+  yOffset: number
+}> = ({ mood, meta, showCeiling, yOffset }) => {
   const m = MOODS[mood]
   const { gl } = useThree()
 
@@ -775,12 +863,12 @@ const LightingRig: React.FC<{
         intensity={m.sunIntensity}
         castShadow
         shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-14}
-        shadow-camera-right={14}
-        shadow-camera-top={14}
-        shadow-camera-bottom={-14}
+        shadow-camera-left={-22}
+        shadow-camera-right={22}
+        shadow-camera-top={22}
+        shadow-camera-bottom={-22}
         shadow-camera-near={1}
-        shadow-camera-far={75}
+        shadow-camera-far={95}
         shadow-bias={-0.0004}
         shadow-normalBias={0.03}
       />
@@ -788,11 +876,11 @@ const LightingRig: React.FC<{
       {/* Subtle warm fill inside smaller enclosed rooms/toilets along camera */}
       <CameraFillLight mood={mood} />
 
-      {/* Warm interior cove/room bounce lights (kept subtle in cutaway mode) */}
+      {/* Warm interior cove/room bounce lights (tracks active floor height!) */}
       {interiorLights.map((l) => (
         <pointLight
           key={l.name}
-          position={[l.pos[0], Math.min(l.pos[1], 2.38), l.pos[2]]}
+          position={[l.pos[0], Math.min(l.pos[1], 2.38) + yOffset, l.pos[2]]}
           color="#ffebd0"
           intensity={(l.name.startsWith('Lobby_') ? 4.2 : 6.2) * m.interiorMult * (showCeiling ? 1.0 : 0.35)}
           distance={9.5}
@@ -826,32 +914,36 @@ const CameraFillLight: React.FC<{ mood: LightingMood }> = ({ mood }) => {
   )
 }
 
-const FLOOR_PLAN_LABELS = [
-  { id: '101', title: 'Flat 101', sub: 'Scandinavian', pos: [4.6, 3.2, -5.0] as [number, number, number] },
-  { id: '104', title: 'Flat 104', sub: 'Luxury',       pos: [-4.6, 3.2, -5.0] as [number, number, number] },
-  { id: '102', title: 'Flat 102', sub: 'Traditional',  pos: [4.6, 3.2, 5.2] as [number, number, number] },
-  { id: '103', title: 'Flat 103', sub: 'Modern',       pos: [-4.6, 3.2, 5.2] as [number, number, number] },
-  { id: 'lobby', title: 'Lobby',  sub: 'Lift & Stairs', pos: [0.0, 3.2, 0.2] as [number, number, number] },
-]
-
 const FloorPlanBadges: React.FC<{
+  activeFloor: 1 | 2 | 3
   onSelectFlat: (grp: string) => void
   onSelectLobby: () => void
-}> = ({ onSelectFlat, onSelectLobby }) => (
-  <group name="FloorPlanBadges">
-    {FLOOR_PLAN_LABELS.map((b) => (
-      <Html key={b.id} position={b.pos} center distanceFactor={28} zIndexRange={[10, 0]}>
-        <button
-          onClick={() => (b.id === 'lobby' ? onSelectLobby() : onSelectFlat(b.id))}
-          className="whitespace-nowrap rounded-lg border border-amber-300/60 bg-zinc-950/80 px-2.5 py-1 text-center shadow-xl backdrop-blur-md transition hover:scale-105 hover:bg-amber-300/20"
-        >
-          <p className="text-[11px] font-semibold tracking-wide text-amber-200">{b.title}</p>
-          <p className="text-[9px] uppercase tracking-wider text-zinc-300">{b.sub}</p>
-        </button>
-      </Html>
-    ))}
-  </group>
-)
+}> = ({ activeFloor, onSelectFlat, onSelectLobby }) => {
+  const y = (activeFloor - 1) * 3.0 + 3.2
+  const prefix = activeFloor
+  const items = [
+    { id: '101', title: `Flat ${prefix}01`, sub: 'Scandinavian', pos: [4.6, y, -5.0] as [number, number, number] },
+    { id: '104', title: `Flat ${prefix}04`, sub: 'Luxury',       pos: [-4.6, y, -5.0] as [number, number, number] },
+    { id: '102', title: `Flat ${prefix}02`, sub: 'Traditional',  pos: [4.6, y, 5.2] as [number, number, number] },
+    { id: '103', title: `Flat ${prefix}03`, sub: 'Modern',       pos: [-4.6, y, 5.2] as [number, number, number] },
+    { id: 'lobby', title: `${prefix}F Lobby`, sub: 'Lift & Stairs', pos: [0.0, y, 0.2] as [number, number, number] },
+  ]
+  return (
+    <group name="FloorPlanBadges">
+      {items.map((b) => (
+        <Html key={b.id} position={b.pos} center distanceFactor={28} zIndexRange={[10, 0]}>
+          <button
+            onClick={() => (b.id === 'lobby' ? onSelectLobby() : onSelectFlat(b.id))}
+            className="whitespace-nowrap rounded-lg border border-amber-300/60 bg-zinc-950/80 px-2.5 py-1 text-center shadow-xl backdrop-blur-md transition hover:scale-105 hover:bg-amber-300/20"
+          >
+            <p className="text-[11px] font-semibold tracking-wide text-amber-200">{b.title}</p>
+            <p className="text-[9px] uppercase tracking-wider text-zinc-300">{b.sub}</p>
+          </button>
+        </Html>
+      ))}
+    </group>
+  )
+}
 
 // -----------------------------------------------------------------------------
 // TOUCH VIRTUAL JOYSTICK (for smooth thumb-driven Free Walk on mobile & touch)
@@ -956,8 +1048,12 @@ export const PremiumWalkthrough: React.FC = () => {
   const [tourProgress, setTourProgress] = useState(0)
   const [tourSpeed, setTourSpeed] = useState(1)
   const [tourStop, setTourStop] = useState<{ room: string; flat: string } | null>(null)
-  const [activeView, setActiveView] = useState<string>('lobby')
+  const [activeView, setActiveView] = useState<string>('building')
   const [activeGroup, setActiveGroup] = useState<string>('core')
+  const [activeFloor, setActiveFloor] = useState<1 | 2 | 3>(1)
+  const [viewScope, setViewScope] = useState<'building' | 'floor' | 'room'>('building')
+  const [hoveredFloor, setHoveredFloor] = useState<1 | 2 | 3 | null>(null)
+  const [panoOpen, setPanoOpen] = useState(false)
   const [flyTarget, setFlyTarget] = useState<Viewpoint | null>(null)
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [rotateHint, setRotateHint] = useState(false)
@@ -967,6 +1063,7 @@ export const PremiumWalkthrough: React.FC = () => {
   )
   const walkMoveRef = useRef({ fwd: 0, right: 0, sprint: false })
   const rootRef = useRef<HTMLDivElement>(null)
+  const yOffset = (activeFloor - 1) * 3.0
 
   useEffect(() => {
     const onFsChange = () => {
@@ -1047,25 +1144,78 @@ export const PremiumWalkthrough: React.FC = () => {
       .then((r) => r.json())
       .then((data: SceneMeta) => {
         setMeta(data)
-        const lobby = data.viewpoints.find((v) => v.id === 'lobby')
-        if (lobby) setFlyTarget(lobby)
-        // Auto-start the full collision-free 4-flat walkthrough on first load!
-        if (data.tour?.length) {
-          setTourStop({ room: data.tour[0].room, flat: data.tour[0].flat })
-          setTourPlaying(true)
-        }
+        // Start in unified Building View so user can click any floor -> flat directly!
+        setFlyTarget({
+          id: 'building',
+          group: 'core',
+          label: 'Building',
+          subtitle: 'Drag to rotate · Double-click floor or pick 1F–3F',
+          pos: [24.0, 21.0, 26.0],
+          target: [0.0, 4.2, 0.0],
+          cutaway: false,
+          fov: 40,
+        })
       })
       .catch((err) => console.error('Failed to load scene metadata:', err))
   }, [])
 
-  const selectViewpoint = (vp: Viewpoint) => {
+  const shiftVp = (vp: Viewpoint, floorNum: 1 | 2 | 3): Viewpoint => {
+    const dy = (floorNum - 1) * 3.0
+    const flatPrefix = String(floorNum)
+    return {
+      ...vp,
+      label: vp.label.replace(/^10([1-4])/, `${flatPrefix}0$1`),
+      pos: [vp.pos[0], vp.pos[1] + dy, vp.pos[2]],
+      target: [vp.target[0], vp.target[1] + dy, vp.target[2]],
+    }
+  }
+
+  const goBuildingView = () => {
     setTourPlaying(false)
     setTourStop(null)
     setNavMode('orbit')
+    setViewScope('building')
+    setShowCeiling(true)
+    setActiveView('building')
+    setActiveGroup('core')
+    setFlyTarget({
+      id: 'building',
+      group: 'core',
+      label: 'Building',
+      subtitle: 'Drag to rotate · Double-click floor or pick 1F–3F',
+      pos: [24.0, 21.0, 26.0],
+      target: [0.0, 4.2, 0.0],
+      cutaway: false,
+      fov: 40,
+    })
+  }
+
+  const selectFloor = (fl: 1 | 2 | 3) => {
+    if (!meta) return
+    setActiveFloor(fl)
+    setHoveredFloor(null)
+    setTourPlaying(false)
+    setTourStop(null)
+    setNavMode('orbit')
+    setViewScope('floor')
+    setShowCeiling(false)
+    setActiveView('cutaway')
+    setActiveGroup('core')
+    const cut = meta.viewpoints.find((v) => v.id === 'cutaway')
+    if (cut) setFlyTarget(shiftVp(cut, fl))
+  }
+
+  const selectViewpoint = (vp: Viewpoint, floorOverride?: 1 | 2 | 3) => {
+    const fl = floorOverride ?? activeFloor
+    if (floorOverride) setActiveFloor(fl)
+    setTourPlaying(false)
+    setTourStop(null)
+    setNavMode('orbit')
+    setViewScope(vp.cutaway ? 'floor' : 'room')
     setShowCeiling(!vp.cutaway)
     setActiveView(vp.id)
     if (vp.group) setActiveGroup(vp.group)
-    setFlyTarget({ ...vp })
+    setFlyTarget(shiftVp(vp, fl))
     if (typeof window !== 'undefined' && window.innerWidth < 640) {
       setDrawerOpen(false)
     }
@@ -1088,6 +1238,7 @@ export const PremiumWalkthrough: React.FC = () => {
 
   const toggleTour = () => {
     if (!tourPlaying) {
+      setViewScope('room')
       setShowCeiling(true)
       setNavMode('orbit')
       setTourPlaying(true)
@@ -1096,12 +1247,31 @@ export const PremiumWalkthrough: React.FC = () => {
     }
   }
 
+  const floorLabelPrefix = (txt: string) =>
+    txt.replace(/10([1-4])/g, `${activeFloor}0$1`)
+
   const currentVp = meta?.viewpoints.find((v) => v.id === activeView)
-  const activeTitle = tourPlaying && tourStop ? tourStop.room : currentVp?.label || 'Arrival Lobby'
+  const activeTitle =
+    viewScope === 'building' && !tourPlaying
+      ? hoveredFloor
+        ? `${hoveredFloor}${hoveredFloor === 1 ? 'st' : hoveredFloor === 2 ? 'nd' : 'rd'} Floor`
+        : 'Full Building'
+      : tourPlaying && tourStop
+        ? floorLabelPrefix(tourStop.room)
+        : currentVp
+          ? floorLabelPrefix(currentVp.label)
+          : `${activeFloor}F Lobby`
   const activeSub =
-    tourPlaying && tourStop
-      ? tourStop.flat
-      : currentVp?.subtitle || 'Lift Core, Marble & Oak Slats'
+    viewScope === 'building' && !tourPlaying
+      ? hoveredFloor
+        ? `Tap to open Flats ${hoveredFloor}01–${hoveredFloor}04`
+        : 'Drag to rotate · Double-click floor or pick 1F–3F'
+      : tourPlaying && tourStop
+        ? floorLabelPrefix(tourStop.flat)
+        : (currentVp?.subtitle || 'Lift Core, Marble & Oak Slats').replace(
+            '1st Floor',
+            `${activeFloor}${activeFloor === 1 ? 'st' : activeFloor === 2 ? 'nd' : 'rd'} Floor`
+          )
 
   return (
     <div ref={rootRef} className="relative h-dvh w-screen overflow-hidden bg-zinc-950 text-zinc-100 select-none touch-none">
@@ -1118,13 +1288,20 @@ export const PremiumWalkthrough: React.FC = () => {
           }}
         >
           <Suspense fallback={null}>
-            <LightingRig mood={mood} meta={meta} showCeiling={showCeiling} />
+            <LightingRig mood={mood} meta={meta} showCeiling={showCeiling} yOffset={yOffset} />
             <LuxuryFirstFloorModel
               showCeiling={showCeiling}
               emissiveMult={MOODS[mood].emissiveMult}
+              activeFloor={activeFloor}
+              viewScope={viewScope}
+              hoveredFloor={hoveredFloor}
+              onHoverFloor={setHoveredFloor}
+              onSelectFloor={selectFloor}
+              evening={mood === 'evening'}
             />
-            {!showCeiling && (
+            {viewScope === 'floor' && !showCeiling && (
               <FloorPlanBadges
+                activeFloor={activeFloor}
                 onSelectFlat={(grp) => selectFlatGroup(grp)}
                 onSelectLobby={() => {
                   const lobby = meta?.viewpoints.find((v) => v.id === 'lobby')
@@ -1143,6 +1320,7 @@ export const PremiumWalkthrough: React.FC = () => {
               flyTarget={flyTarget}
               onFlyDone={() => setFlyTarget(null)}
               walkMoveRef={walkMoveRef}
+              yOffset={yOffset}
             />
           </Suspense>
         </Canvas>
@@ -1240,6 +1418,16 @@ export const PremiumWalkthrough: React.FC = () => {
           >
             {navMode === 'walk' ? <Footprints className="h-4 w-4 sm:h-3.5 sm:w-3.5" /> : <Camera className="h-4 w-4 sm:h-3.5 sm:w-3.5" />}
             <span className="hidden sm:inline">{navMode === 'walk' ? 'Walk' : 'Orbit'}</span>
+          </button>
+
+          {/* 360° Cycles Photo View Toggle (Option B ready!) */}
+          <button
+            onClick={() => setPanoOpen(true)}
+            title="360° Cycles Photo Tour"
+            className="pointer-events-auto flex h-9 items-center gap-1.5 rounded-xl border border-white/12 bg-zinc-950/70 px-2.5 text-xs font-medium text-zinc-200 backdrop-blur-xl shadow-lg transition hover:border-amber-300/50 hover:text-amber-200 sm:h-auto sm:px-3 sm:py-2"
+          >
+            <Compass className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
+            <span className="hidden md:inline">360°</span>
           </button>
 
           {/* Fullscreen + Landscape Rotate Button */}
@@ -1368,8 +1556,37 @@ export const PremiumWalkthrough: React.FC = () => {
             {drawerOpen && meta && (
               <>
                 <div className="flex items-center gap-1 overflow-x-auto pb-0.5 scrollbar-none sm:flex-wrap sm:gap-1.5 sm:overflow-visible">
+                  {/* Unified Building & Floor Selector (Bldg / 1F / 2F / 3F) */}
+                  <button
+                    onClick={goBuildingView}
+                    className={`flex shrink-0 items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-medium transition sm:rounded-lg sm:px-2.5 sm:py-1 sm:text-[11px] ${
+                      viewScope === 'building' && !tourPlaying
+                        ? 'border-amber-300/70 bg-amber-300/22 text-amber-200'
+                        : 'border-white/10 bg-white/5 text-zinc-300 hover:border-white/20 hover:text-white'
+                    }`}
+                    title="Full Building View"
+                  >
+                    <Building2 className="h-3 w-3" />
+                    <span>Bldg</span>
+                  </button>
+                  {([1, 2, 3] as const).map((fl) => (
+                    <button
+                      key={fl}
+                      onClick={() => selectFloor(fl)}
+                      className={`shrink-0 rounded-md border px-2 py-0.5 text-[10px] font-medium transition sm:rounded-lg sm:px-2.5 sm:py-1 sm:text-[11px] ${
+                        viewScope !== 'building' && activeFloor === fl && activeView === 'cutaway' && !tourPlaying
+                          ? 'border-amber-300/70 bg-amber-300/22 text-amber-200'
+                          : viewScope !== 'building' && activeFloor === fl
+                            ? 'border-amber-300/40 bg-amber-300/10 text-amber-100'
+                            : 'border-white/10 bg-white/5 text-zinc-300 hover:border-white/20 hover:text-white'
+                      }`}
+                    >
+                      {fl}F
+                    </button>
+                  ))}
+                  <div className="mx-0.5 hidden h-4 w-px bg-white/12 sm:block" />
                   {meta.viewpoints
-                    .filter((v) => v.group === 'core')
+                    .filter((v) => v.group === 'core' && v.id !== 'cutaway')
                     .map((vp) => (
                       <button
                         key={vp.id}
@@ -1380,21 +1597,21 @@ export const PremiumWalkthrough: React.FC = () => {
                             : 'border-white/10 bg-white/5 text-zinc-300 hover:border-white/20 hover:text-white'
                         }`}
                       >
-                        {vp.label === 'Floor Plan' ? 'Plan' : vp.label}
+                        {vp.label}
                       </button>
                     ))}
                   <div className="mx-0.5 hidden h-4 w-px bg-white/12 sm:block" />
                   {[
-                    ['101', '101 · Scandinavian', '101'],
-                    ['104', '104 · Luxury', '104'],
-                    ['102', '102 · Traditional', '102'],
-                    ['103', '103 · Modern', '103'],
+                    ['101', `${activeFloor}01 · Scandinavian`, `${activeFloor}01`],
+                    ['104', `${activeFloor}04 · Luxury`, `${activeFloor}04`],
+                    ['102', `${activeFloor}02 · Traditional`, `${activeFloor}02`],
+                    ['103', `${activeFloor}03 · Modern`, `${activeFloor}03`],
                   ].map(([grp, label, shortLabel]) => (
                     <button
                       key={grp}
                       onClick={() => selectFlatGroup(grp)}
                       className={`shrink-0 rounded-md border px-2 py-0.5 text-[10px] font-medium transition sm:rounded-lg sm:px-2.5 sm:py-1 sm:text-[11px] ${
-                        activeGroup === grp && !tourPlaying
+                        activeGroup === grp && viewScope !== 'building' && !tourPlaying
                           ? 'border-amber-300/70 bg-amber-300/22 text-amber-200'
                           : 'border-white/10 bg-white/5 text-zinc-300 hover:border-white/20 hover:text-white'
                       }`}
@@ -1493,6 +1710,13 @@ export const PremiumWalkthrough: React.FC = () => {
             </div>
           </div>
         </footer>
+      )}
+      {/* Option B: 360° Cycles Equirectangular Panorama Viewer */}
+      {panoOpen && (
+        <PanoramaViewer
+          onClose={() => setPanoOpen(false)}
+          initialId={activeView.startsWith('10') ? activeView : 'lobby'}
+        />
       )}
     </div>
   )
