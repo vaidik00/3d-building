@@ -2188,6 +2188,14 @@ export const PremiumWalkthrough: React.FC = () => {
               </button>
             </div>
           </div>
+          <a
+            href="https://aureonn-studio.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pointer-events-auto mr-1 mt-0.5 self-end text-[9px] tracking-wide text-zinc-500/65 transition hover:text-zinc-300"
+          >
+            Made by Aureonn Studio
+          </a>
         </footer>
       )}
       {/* Option B: 360° Cycles Equirectangular Panorama Viewer */}
